@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c2d95fb9477a8d42a5e16bb8b6369ef, type: 3}
+  m_Name: Theme_Default
+  m_EditorClassIdentifier: Beambloom.Runtime::Beambloom.Theme
+  spriteMaterial: {fileID: 2100000, guid: 8563217410fb29046a3d9f49bc94cbb8, type: 2}
+  glowMaterial: {fileID: 2100000, guid: fed9acd979689fb45a239ca98e6be20c, type: 2}
+  backgroundTop: {r: 0.094, g: 0.114, b: 0.204, a: 1}
+  backgroundMid: {r: 0.094, g: 0.114, b: 0.204, a: 1}
+  backgroundBottom: {r: 0.094, g: 0.114, b: 0.204, a: 1}
+  centerLight: {r: 0.33, g: 0.38, b: 0.7, a: 0}
+  vignetteStrength: 0
+  gridDot: {r: 0.75, g: 0.82, b: 1, a: 0.06}
+  dust: {r: 0.85, g: 0.88, b: 1, a: 0.28}
+  purple: {r: 0.7, g: 0.5, b: 1, a: 1}
+  cyan: {r: 0.4, g: 0.88, b: 1, a: 1}
+  yellow: {r: 1, g: 0.84, b: 0.46, a: 1}
+  white: {r: 0.97, g: 0.98, b: 1, a: 1}
+  green: {r: 0.45, g: 1, b: 0.55, a: 1}
+  red: {r: 1, g: 0.42, b: 0.4, a: 1}
+  whitePetal: {r: 0.8, g: 0.82, b: 0.9, a: 1}
+  beamCoreWidth: 0.045
+  beamGlowWidth: 0.42
+  beamHazeWidth: 0.8
+  beamCoreIntensity: 3.2
+  beamGlowIntensity: 1.35
+  beamHazeIntensity: 1
+  beamGrowSpeed: 18
+  beamFlowMotes: 0
+  beamFlowSpeed: 2.2
+  glassTint: {r: 0.78, g: 0.86, b: 1, a: 0.95}
+  glassRim: {r: 0.92, g: 0.96, b: 1, a: 1}
+  glassRimIntensity: 1.8
+  pieceDark: {r: 0.055, g: 0.068, b: 0.115, a: 1}
+  blocker: {r: 0.29, g: 0.32, b: 0.46, a: 1}
+  arcDim: {r: 0.25, g: 0.29, b: 0.42, a: 1}
+  petalMuted: {r: 0.42, g: 0.48, b: 0.66, a: 1}
+  petalBloom: {r: 1, g: 0.82, b: 0.5, a: 1}
+  petalInner: {r: 1, g: 0.95, b: 0.86, a: 1}
+  petalGlowIntensity: 2.2
+  sourceSprite: {fileID: 0}
+  mirrorSprite: {fileID: 0}
+  mirrorRimSprite: {fileID: 0}
+  blockerSprite: {fileID: 0}
+  petalSprite: {fileID: 0}
+  petalRimSprite: {fileID: 0}
+  circleSprite: {fileID: 0}
+  glowSprite: {fileID: 0}
+  backgroundSprite: {fileID: 0}
+  tapClip: {fileID: 8300000, guid: b4446109a4c768543ab9859623b6fed7, type: 3}
+  colorArriveClip: {fileID: 8300000, guid: 584fa85864aaf364d88db48980a5da1f, type: 3}
+  bloomClip: {fileID: 8300000, guid: c836238c62dc21441be609e5f207cfe2, type: 3}
+  uiClip: {fileID: 8300000, guid: 7801674e9d6f08e488598bde97e48131, type: 3}
+  ambientLoop: {fileID: 8300000, guid: d7598c9ecc81b5f40b3f2d00bf27e7a0, type: 3}

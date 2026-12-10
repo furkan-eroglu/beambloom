@@ -1,0 +1,20 @@
+# Unity YAML assets: keep as text, merge with Unity's tool
+*.unity     text merge=unityyamlmerge
+*.prefab    text merge=unityyamlmerge
+*.asset     text merge=unityyamlmerge
+*.meta      text merge=unityyamlmerge
+*.mat       text merge=unityyamlmerge
+*.anim      text merge=unityyamlmerge
+*.controller text merge=unityyamlmerge
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.psd binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.mp4 binary
+*.ttf binary
+*.otf binary
+*.fbx binary
