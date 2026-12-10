@@ -31,6 +31,7 @@
 
 # Unity crash / build artifacts
 sysinfo.txt
+/Beambloom/Assets/Resources/PerformanceTestRun*
 crashlytics-buildid.txt
 *.apk
 *.aab

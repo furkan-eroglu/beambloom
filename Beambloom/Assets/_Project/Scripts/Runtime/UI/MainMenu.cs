@@ -68,6 +68,8 @@ namespace Beambloom
         void Awake()
         {
             Instance = this;
+            OpticalSpacing.Apply(titleFont);
+            OpticalSpacing.Apply(bodyFont);
             AudioListener.volume = 1f; // on/off now lives in AudioManager (sound effects / music)
         }
 
