@@ -315,6 +315,9 @@ namespace Beambloom.EditorTools
 
             var asset = TMP_FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, false);
             asset.name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            // No kerning: the UI uses wide letter spacing, where kerning pairs (AY, YA...) look collapsed,
+            // and dynamic fonts load those pairs lazily, so spacing could differ between launches.
+            asset.getFontFeatures = false;
             asset.TryAddCharacters(FontChars, out string missing);
             if (!string.IsNullOrEmpty(missing)) Debug.LogWarning($"[Beambloom] {asset.name} eksik karakterler: {missing}");
 
