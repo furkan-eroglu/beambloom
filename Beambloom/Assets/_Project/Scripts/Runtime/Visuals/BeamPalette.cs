@@ -7,7 +7,8 @@ namespace Beambloom
     /// same perceived brightness: the brightness the darkest beam color reaches at full strength. That way no
     /// color ever has to be pushed past what the screen can show (which would clip it into a thicker, flatter
     /// band), and bloom (no threshold, so it spreads every pixel in proportion to its light) treats them all alike.
-    /// Bright white parts (beam core line, source dot and arc) are pure white and identical in every color.
+    /// Beam core lines use <see cref="Core"/>: one shared lightness and saturation, so each beam shows its own hue
+    /// (only the white beam has a white core). Source dots and arcs stay pure white and identical in every color.
     /// Adding a color to the theme is all it takes; checked on the -bbbeamtest stage.
     /// </summary>
     public static class BeamPalette
@@ -41,6 +42,13 @@ namespace Beambloom
         }
 
         const float NeutralChroma = 0.03f;
+
+        /// <summary>
+        /// Tinted core line color: every beam hue at the same OKLab <paramref name="lightness"/> and the same
+        /// saturation (the most all hues share there), so the cores match pixel by pixel apart from hue and never clip.
+        /// Near-gray colors (the white beam) get a neutral core of that lightness.
+        /// </summary>
+        public static Color Core(Theme theme, Color c, float lightness) => Flat(theme, c, lightness);
 
         /// <summary>
         /// <paramref name="c"/> with its OKLab lightness set to <paramref name="lightness"/>, keeping its hue and as much

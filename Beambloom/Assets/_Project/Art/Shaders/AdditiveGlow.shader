@@ -10,6 +10,8 @@ Shader "Beambloom/AdditiveGlow"
         _Shimmer ("Shimmer Amount", Range(0,1)) = 0
         _ShimmerFreq ("Shimmer Frequency", Float) = 1.2
         _ShimmerSpeed ("Shimmer Speed", Float) = 3
+        // One = additive light (default). OneMinusSrcAlpha = drawn over what is below (beam core line).
+        [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst Blend", Float) = 1
     }
 
     SubShader
@@ -23,7 +25,7 @@ Shader "Beambloom/AdditiveGlow"
             "PreviewType" = "Plane"
         }
 
-        Blend SrcAlpha One
+        Blend SrcAlpha [_DstBlend]
         ZWrite Off
         Cull Off
 

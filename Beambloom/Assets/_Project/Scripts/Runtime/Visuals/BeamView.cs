@@ -16,7 +16,7 @@ namespace Beambloom
     }
 
     /// <summary>
-    /// Luminous beam for one light source. Three layers (soft haze and glow strips, near-white core line)
+    /// Luminous beam for one light source. Three layers (soft haze and glow strips, tinted core line)
     /// with rounded caps and a shimmer, light motes flowing along the path, glowing reflection points
     /// and small spark bursts when the beam front reaches a reflection.
     /// When the path changes, the shared prefix stays and the new part grows outward from the source.
@@ -48,21 +48,40 @@ namespace Beambloom
         /// </summary>
         public static bool Shimmer = true;
 
+        /// <summary>OKLab lightness of every beam's core line.</summary>
+        const float CoreLightness = 0.85f;
+
+        static Material coreMaterial;
+
+        /// <summary>The glow material set to draw over what is below instead of adding light.</summary>
+        static Material CoreMaterial(Theme t)
+        {
+            if (!coreMaterial)
+            {
+                coreMaterial = new Material(t.glowMaterial) { name = "BeamCore (runtime)" };
+                coreMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            }
+            return coreMaterial;
+        }
+
         public void Init(Theme t, Color beamColor, int sortBase = 0)
         {
             theme = t;
             color = beamColor;
 
-            // Every color is built the same way (see BeamPalette): a crisp pure-white core line, then two soft
-            // colored layers at the shared beam brightness, so the beams match pixel by pixel apart from hue.
+            // Every color is built the same way (see BeamPalette): two soft colored layers at the shared beam
+            // brightness and a crisp core line in the beam's own color at one shared lightness. The core is drawn
+            // over the glow (not added to it), so it shows exactly that lightness in every color: the beams match
+            // pixel by pixel apart from hue, and only the white beam has a white core.
             float strength = BeamPalette.Strength(theme, color);
             haze = new BeamStrip(transform, "Haze", theme.glowMaterial, theme.beamHazeWidth, color.WithAlpha(0.11f), sortBase);
             glow = new BeamStrip(transform, "Glow", theme.glowMaterial, theme.beamGlowWidth, color.WithAlpha(0.5f), sortBase + 1);
-            core = MakeLine("Core", theme.beamCoreWidth, Color.white, sortBase + 2);
+            core = MakeLine("Core", theme.beamCoreWidth, BeamPalette.Core(theme, color, CoreLightness), sortBase + 2);
+            core.sharedMaterial = CoreMaterial(theme);
             float sh = Shimmer ? 1f : 0f;
             VisualFactory.SetGlow(haze.Renderer, theme.beamHazeIntensity * strength, ProceduralArt.BeamProfile, 0.10f * sh);
             VisualFactory.SetGlow(glow.Renderer, theme.beamGlowIntensity * strength, ProceduralArt.BeamProfile, 0.16f * sh);
-            VisualFactory.SetGlow(core, theme.beamCoreIntensity, Texture2D.whiteTexture, 0.06f * sh); // hard edges
+            VisualFactory.SetGlow(core, 1f, Texture2D.whiteTexture); // hard edges, no shimmer (would clip the brightest hues)
 
             evenColor = BeamPalette.Even(theme, color);
             tip = VisualFactory.Sprite(transform, "Tip", theme.GlowSprite, theme.glowMaterial, evenColor, sortBase + 4, 0.5f);
