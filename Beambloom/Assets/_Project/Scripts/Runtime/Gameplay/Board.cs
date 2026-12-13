@@ -99,6 +99,7 @@ namespace Beambloom
                 var view = new GameObject("Beam_" + s.Color).AddComponent<BeamView>();
                 view.transform.SetParent(content, false);
                 view.Init(theme, theme.GetBeamColor(s.Color));
+                view.Kind = s.Color;
                 beams[s] = view;
             }
 

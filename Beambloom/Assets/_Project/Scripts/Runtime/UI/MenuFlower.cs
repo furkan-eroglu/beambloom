@@ -14,7 +14,7 @@ namespace Beambloom
         // Same geometry as Crystal (in cell units); the flower is scaled up for the menu.
         const float ArcRadius = 0.56f;
         const float OuterLength = 0.70f;
-        const float CoreDiameter = 0.34f;
+        const float CoreDiameter = 0.42f;
         const float PetalOpenDuration = 0.95f;
         const float PetalStagger = 0.045f;
         const float BloomSpin = 360f;

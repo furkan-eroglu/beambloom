@@ -425,7 +425,9 @@ namespace Beambloom
         const float ToonLine = 13f; // outline thickness in source pixels
 
         static readonly Sprite[] sliceFill = new Sprite[4], sliceLine = new Sprite[4];
-        const float SliceLineWidth = 20f; // outer outline thickness in source pixels (dividers use half)
+        // Outer outline thickness in source pixels (dividers use half). The center is drawn 0.42 wide, so this
+        // keeps the outline as thick on screen as the petal outlines were tuned for at the old 0.34 size.
+        const float SliceLineWidth = 20f * 0.34f / 0.42f;
 
         /// <summary>Pie slice covering 1/<paramref name="count"/> of a disc, starting at angle 0 (counter-clockwise). Centered pivot.</summary>
         public static Sprite SliceFill(int count)
@@ -533,7 +535,7 @@ namespace Beambloom
 
         /// <summary>Beam line texture: soft gaussian across the width (V), constant along the length (U).</summary>
         /// <summary>Half width (world units) of the soft glow around every beam.</summary>
-        public const float BeamGlowReach = 0.4f;
+        public const float BeamGlowReach = 0.18f;
 
         static Texture2D beamMask;
         static int beamMaskCore, beamMaskHalf;
@@ -555,7 +557,7 @@ namespace Beambloom
                 wrapMode = TextureWrapMode.Clamp,
                 filterMode = FilterMode.Point
             };
-            float s1 = core * 1.1f, s2 = core * 3.2f;
+            float s1 = core * 1.0f, s2 = core * 2.0f;
             var px = new Color32[h];
             for (int y = 0; y < h; y++)
             {
@@ -565,7 +567,7 @@ namespace Beambloom
                 else
                 {
                     float t = r - coreHalf;
-                    float glow = 0.5f * Mathf.Exp(-t * t / (2f * s1 * s1)) + 0.13f * Mathf.Exp(-t * t / (2f * s2 * s2));
+                    float glow = 0.45f * Mathf.Exp(-t * t / (2f * s1 * s1)) + 0.07f * Mathf.Exp(-t * t / (2f * s2 * s2));
                     a = glow * Mathf.Clamp01((half + 0.5f - r) / Mathf.Max(1f, half * 0.25f));
                 }
                 byte v = (byte)Mathf.RoundToInt(a * 255f);

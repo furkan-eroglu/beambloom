@@ -48,7 +48,7 @@ namespace Beambloom
         /// so players can read what the flower needs; arriving light then brightens and lights them.
         /// </summary>
         const float HintShade = 0.85f, ArcHint = 0.85f, ArcHintAlpha = 0.75f;
-        const float CoreDiameter = 0.34f;
+        const float CoreDiameter = 0.42f;
 
         class Petal
         {
@@ -95,6 +95,7 @@ namespace Beambloom
         protected override void OnSetup(PieceSpec spec)
         {
             Required = spec.color;
+            if (!GetComponent<PixelSnap>()) gameObject.AddComponent<PixelSnap>(); // identical pixels in every flower
 
             halo = VisualFactory.Sprite(transform, "Halo", Theme.GlowSprite, Theme.glowMaterial, Color.white.WithAlpha(0f), 3, 2.25f);
             VisualFactory.SetGlow(halo, 1.3f);
@@ -170,8 +171,8 @@ namespace Beambloom
                 var s = new CoreSlice
                 {
                     color = colors[i],
-                    // Lighter than the petals so a single-color flower still shows its center.
-                    bloomFill = Color.Lerp(tone, Color.white, 0.5f),
+                    // The full petal color (as the inner petals), so the center clearly shows its color.
+                    bloomFill = tone,
                     bloomLine = Outline(tone),
                     hintFill = (beam * HintShade).WithAlpha(1f),
                     hintLine = Outline(beam),

@@ -29,7 +29,16 @@ namespace Beambloom
 
         Theme theme;
         Color color;
-        BeamStrip beam;
+        BeamStrip beam, core;
+
+        /// <summary>Which beam color this is (for the mixed color where two beams cross).</summary>
+        public BeamColor Kind { get; set; }
+
+        static readonly List<BeamView> active = new();
+        static Sprite crossSprite;
+        readonly List<SpriteRenderer> crossPatches = new();
+        int visibleCount;
+        float corePixels, pixelsPerUnit = 1f;
         SpriteRenderer tip;
         ParticleSystem sparks;
         Color evenColor;
@@ -56,7 +65,11 @@ namespace Beambloom
             // Every beam is the same strip with the same pixel pattern; only its color differs.
             Color light = BeamPalette.Of(color);
             color = light;
-            beam = new BeamStrip(transform, "Beam", VisualFactory.BeamMaterial(theme), ProceduralArt.BeamGlowReach * 2f, light, sortBase);
+            // Glow adds light (where two beams cross, their glows add up evenly); the crisp core line is drawn
+            // over every glow, and where two cores cross a patch shows their mixed color.
+            beam = new BeamStrip(transform, "Glow", theme.glowMaterial, ProceduralArt.BeamGlowReach * 2f, light, sortBase);
+            core = new BeamStrip(transform, "Core", VisualFactory.BeamMaterial(theme), theme.beamCoreWidth, light, sortBase + 1);
+            VisualFactory.SetGlow(core.Renderer, 1f, Texture2D.whiteTexture);
 
             evenColor = light;
             tip = VisualFactory.Sprite(transform, "Tip", theme.GlowSprite, theme.glowMaterial, evenColor, sortBase + 4, 0.5f);
@@ -134,6 +147,8 @@ namespace Beambloom
             if (path.Count < 2 || visible <= 0.001f)
             {
                 beam.Build(buffer, 0, 0f, 0f);
+                core.Build(buffer, 0, 0f, 0f);
+                visibleCount = 0;
                 tip.enabled = false;
                 return;
             }
@@ -190,6 +205,8 @@ namespace Beambloom
             }
             FitToPixels(count);
             beam.Build(wideBuffer, count, StartFade, endFade);
+            core.Build(wideBuffer, count, StartFade, endFade);
+            visibleCount = count;
 
             // Spark burst the moment the beam front passes a reflection point.
             for (int i = bendsReached + 1; i < path.Count - 1; i++)
@@ -229,14 +246,17 @@ namespace Beambloom
             Camera cam = Camera.main;
             if (!cam || !cam.orthographic) return;
             float ppu = cam.pixelHeight / (2f * cam.orthographicSize);
-            int core = Mathf.Max(3, Mathf.RoundToInt(theme.beamCoreWidth * ppu) | 1);
-            int half = Mathf.Max(core, Mathf.RoundToInt(ProceduralArt.BeamGlowReach * ppu));
-            if (core != maskCore || half != maskHalf)
+            int corePx = Mathf.Max(3, Mathf.RoundToInt(theme.beamCoreWidth * ppu) | 1);
+            int half = Mathf.Max(corePx, Mathf.RoundToInt(ProceduralArt.BeamGlowReach * ppu));
+            if (corePx != maskCore || half != maskHalf)
             {
-                maskCore = core; maskHalf = half;
-                VisualFactory.SetGlow(beam.Renderer, 1f, ProceduralArt.BeamMask(core, half));
+                maskCore = corePx; maskHalf = half;
+                VisualFactory.SetGlow(beam.Renderer, 1f, ProceduralArt.BeamMask(corePx, half));
             }
             beam.HalfWidth = (half + 0.5f) / ppu;
+            core.HalfWidth = 0.5f * maskCore / ppu;
+            corePixels = maskCore;
+            pixelsPerUnit = ppu;
             for (int i = 0; i < count; i++)
             {
                 Vector3 sp = cam.WorldToScreenPoint(wideBuffer[i]);
@@ -246,6 +266,70 @@ namespace Beambloom
                 wideBuffer[i] = new Vector3(w.x, w.y, wideBuffer[i].z);
             }
         }
+
+        void OnEnable() => active.Add(this);
+        void OnDisable() => active.Remove(this);
+
+        void LateUpdate() => UpdateCrossings();
+
+        /// <summary>
+        /// Where this beam's core crosses another beam's core, a square patch the size of the core crossing shows
+        /// the two colors mixed (Theme.Mix), drawn over both cores. Each pair is handled by the beam that comes
+        /// later in the active list, so a crossing gets exactly one patch.
+        /// </summary>
+        void UpdateCrossings()
+        {
+            int used = 0;
+            int self = active.IndexOf(this);
+            for (int o = 0; o < self; o++)
+            {
+                var other = active[o];
+                if (other.visibleCount < 2 || visibleCount < 2) continue;
+                Color mix = BeamPalette.Of(theme.Mix(Kind | other.Kind));
+                for (int i = 0; i < visibleCount - 1; i++)
+                for (int j = 0; j < other.visibleCount - 1; j++)
+                {
+                    if (!Cross(wideBuffer[i], wideBuffer[i + 1], other.wideBuffer[j], other.wideBuffer[j + 1], out Vector3 point)) continue;
+                    if (used == crossPatches.Count) crossPatches.Add(MakePatch());
+                    var patch = crossPatches[used++];
+                    patch.enabled = true;
+                    patch.color = mix;
+                    patch.transform.position = point;
+                    patch.transform.localScale = Vector3.one * (corePixels / pixelsPerUnit);
+                }
+            }
+            for (int k = used; k < crossPatches.Count; k++) crossPatches[k].enabled = false;
+        }
+
+        SpriteRenderer MakePatch()
+        {
+            if (!crossSprite)
+                crossSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f), 4f);
+            var go = new GameObject("Crossing");
+            go.transform.SetParent(transform, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = crossSprite;
+            sr.sharedMaterial = VisualFactory.BeamMaterial(theme);
+            sr.sortingOrder = 2;
+            VisualFactory.SetGlow(sr, 1f);
+            return sr;
+        }
+
+        /// <summary>Crossing point of a horizontal and a vertical leg (beams only run straight across the grid).</summary>
+        static bool Cross(Vector3 a0, Vector3 a1, Vector3 b0, Vector3 b1, out Vector3 point)
+        {
+            point = default;
+            const float e = 1e-4f;
+            bool aH = Mathf.Abs(a0.y - a1.y) < e, aV = Mathf.Abs(a0.x - a1.x) < e;
+            bool bH = Mathf.Abs(b0.y - b1.y) < e, bV = Mathf.Abs(b0.x - b1.x) < e;
+            if (aH && bV) { point = new Vector3(b0.x, a0.y, a0.z); }
+            else if (aV && bH) { point = new Vector3(a0.x, b0.y, a0.z); }
+            else return false;
+            return Between(point.x, a0.x, a1.x) && Between(point.y, a0.y, a1.y)
+                && Between(point.x, b0.x, b1.x) && Between(point.y, b0.y, b1.y);
+        }
+
+        static bool Between(float v, float a, float b) => v >= Mathf.Min(a, b) - 1e-4f && v <= Mathf.Max(a, b) + 1e-4f;
 
         const float StartFade = 0.2f; // from the emitter center; its dark well has radius 0.21
         const float EndFade = 0.3f;

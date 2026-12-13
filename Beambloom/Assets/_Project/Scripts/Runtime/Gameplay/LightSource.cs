@@ -97,6 +97,8 @@ namespace Beambloom
         public static List<SpriteRenderer> BuildVisual(Transform parent, Theme theme, UnityEngine.Color tint, float facing, int orderBase)
         {
             var list = new List<SpriteRenderer>();
+            // Centered on a screen pixel, so every light source renders pixel for pixel the same (see PixelSnap).
+            if (!parent.GetComponent<PixelSnap>()) parent.gameObject.AddComponent<PixelSnap>();
             SpriteRenderer Add(string name, Sprite sprite, Material material, UnityEngine.Color color, int order, float scale, float glow = 0f)
             {
                 var sr = VisualFactory.Sprite(parent, name, sprite, material, color, orderBase + order, scale);
@@ -105,8 +107,9 @@ namespace Beambloom
                 return sr;
             }
 
-            // Built the same way in every color, like the beam (see BeamPalette): the core dot and the arc are pure
-            // white, and the soft glow layers carry the beam's light color with the same strength in every color.
+            // Built the same way in every color, like the beam (see BeamPalette): the core dot and the arc are crisp,
+            // plain white shapes (no HDR boost, which clipped them into blocky blobs and merged the white source's
+            // arc with its ring), and the soft glow layers carry the beam's light color with the same strength.
             tint = BeamPalette.Of(tint);
             UnityEngine.Color core = UnityEngine.Color.white;
 
@@ -115,8 +118,8 @@ namespace Beambloom
             Add("InnerGlow", theme.GlowSprite, theme.glowMaterial, tint.WithAlpha(0.5f), 7, 0.36f, 1.4f);
             // Thin ring + bright arc share one pixel space, so they are exactly concentric.
             Add("Ring", ProceduralArt.SourceRing, theme.glowMaterial, tint.WithAlpha(0.55f), 8, 1f, 1.6f);
-            Add("Core", theme.CircleSprite, theme.glowMaterial, core, 9, 0.12f, 3.2f);
-            var arc = Add("DirectionArc", ProceduralArt.SourceArc, theme.glowMaterial, core, 10, 1f, 2.8f);
+            Add("Core", theme.CircleSprite, theme.spriteMaterial, core, 9, 0.12f);
+            var arc = Add("DirectionArc", ProceduralArt.SourceArc, theme.spriteMaterial, core, 10, 1f);
             arc.transform.localRotation = Quaternion.Euler(0f, 0f, facing);
             return list;
         }
