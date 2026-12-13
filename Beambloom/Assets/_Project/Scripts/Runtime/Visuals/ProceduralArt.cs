@@ -532,6 +532,50 @@ namespace Beambloom
         }, 256f, true);
 
         /// <summary>Beam line texture: soft gaussian across the width (V), constant along the length (U).</summary>
+        /// <summary>Half width (world units) of the soft glow around every beam.</summary>
+        public const float BeamGlowReach = 0.4f;
+
+        static Texture2D beamMask;
+        static int beamMaskCore, beamMaskHalf;
+
+        /// <summary>
+        /// The one pixel pattern every beam is drawn with, defined in screen pixels: one texel per pixel across
+        /// the beam (2 * <paramref name="half"/> + 1 rows, point filtered). The middle <paramref name="core"/> rows
+        /// (odd) are fully the beam color, the rest is a soft glow that falls off to nothing at the edges.
+        /// </summary>
+        public static Texture2D BeamMask(int core, int half)
+        {
+            if (beamMask && core == beamMaskCore && half == beamMaskHalf) return beamMask;
+            if (beamMask) Object.Destroy(beamMask);
+            beamMaskCore = core; beamMaskHalf = half;
+            int h = 2 * half + 1, coreHalf = (core - 1) / 2;
+            beamMask = new Texture2D(1, h, TextureFormat.RGBA32, false, true)
+            {
+                name = "bb_beamMask",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Point
+            };
+            float s1 = core * 1.1f, s2 = core * 3.2f;
+            var px = new Color32[h];
+            for (int y = 0; y < h; y++)
+            {
+                int r = Mathf.Abs(y - half);
+                float a;
+                if (r <= coreHalf) a = 1f;
+                else
+                {
+                    float t = r - coreHalf;
+                    float glow = 0.5f * Mathf.Exp(-t * t / (2f * s1 * s1)) + 0.13f * Mathf.Exp(-t * t / (2f * s2 * s2));
+                    a = glow * Mathf.Clamp01((half + 0.5f - r) / Mathf.Max(1f, half * 0.25f));
+                }
+                byte v = (byte)Mathf.RoundToInt(a * 255f);
+                px[y] = new Color32(255, 255, 255, v);
+            }
+            beamMask.SetPixels32(px);
+            beamMask.Apply(false, true);
+            return beamMask;
+        }
+
         public static Texture2D BeamProfile
         {
             get

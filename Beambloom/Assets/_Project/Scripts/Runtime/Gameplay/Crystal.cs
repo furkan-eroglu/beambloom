@@ -221,9 +221,8 @@ namespace Beambloom
                     glow = VisualFactory.Sprite(root, "Lit", ProceduralArt.FlowerArc(n, true), Theme.glowMaterial, Color.clear, 16)
                 };
                 VisualFactory.SetGlow(arc.dim, 1f);
-                // Shared beam brightness, kept below clipping, so the ring looks alike in every color (see BeamPalette).
-                Color arcColor = colors[i] == BeamColor.None ? Theme.petalBloom : Theme.GetBeamColor(colors[i]);
-                VisualFactory.SetGlow(arc.glow, ArcIntensity * BeamPalette.Strength(Theme, arcColor));
+                // Same strength in every color, like the beams (see BeamPalette).
+                VisualFactory.SetGlow(arc.glow, ArcIntensity);
                 arcs.Add(arc);
                 UpdateArc(arc);
             }
@@ -261,9 +260,9 @@ namespace Beambloom
                 if ((gained & c) == 0) continue;
                 AudioManager.Instance?.PlayArrive();
                 if (!burst) burst = CreateBurst();
-                VisualFactory.Emit(burst, transform.position, BeamPalette.Even(Theme, Theme.GetBeamColor(c)), 8);
+                VisualFactory.Emit(burst, transform.position, BeamPalette.Of(Theme.GetBeamColor(c)), 8);
             }
-            Tweener.Ripple(Board, Theme, transform.position, BeamPalette.Even(Theme, Theme.Mix(gained)).WithAlpha(0.5f), 0.9f, 1.4f, 0.55f, 1.8f);
+            Tweener.Ripple(Board, Theme, transform.position, BeamPalette.Of(Theme.Mix(gained)).WithAlpha(0.5f), 0.9f, 1.4f, 0.55f, 1.8f);
             SpinBy(ArriveSpin * BeamColorUtil.Count(gained), ArriveSpinDuration);
             Refresh();
         }
@@ -301,15 +300,15 @@ namespace Beambloom
         {
             AudioManager.Instance?.PlayBloom();
             BeamColor mask = Required == BeamColor.None ? applied : Required;
-            Color mix = Theme.Mix(mask);
+            Color mix = BeamPalette.Of(Theme.Mix(mask));
             Tweener.Ripple(Board, Theme, transform.position, mix.WithAlpha(0.7f), 0.6f, 2.2f, 1.3f, 2f); // rings stay within the bloom halo
             // Both rings and the extra sparks follow the beam colors, so a white flower blooms all in white.
             Tweener.Ripple(Board, Theme, transform.position, mix.WithAlpha(0.55f), 0.5f, 1.7f, 1.0f, 2f);
 
             if (!burst) burst = CreateBurst();
             foreach (var c in BeamColorUtil.All)
-                if ((mask & c) != 0) VisualFactory.Emit(burst, transform.position, BeamPalette.Even(Theme, Theme.GetBeamColor(c)), 16);
-            VisualFactory.Emit(burst, transform.position, BeamPalette.Even(Theme, mix), 18);
+                if ((mask & c) != 0) VisualFactory.Emit(burst, transform.position, BeamPalette.Of(Theme.GetBeamColor(c)), 16);
+            VisualFactory.Emit(burst, transform.position, mix, 18);
         }
 
         void Update()
@@ -361,13 +360,12 @@ namespace Beambloom
         }
 
         const float ArcIntensity = 1f;
-        BeamColor balancedCoreMask = (BeamColor)(-1), balancedHaloMask = (BeamColor)(-1);
 
         void UpdateArc(Arc arc)
         {
-            Color beam = arc.color == BeamColor.None ? Theme.petalBloom : Theme.GetBeamColor(arc.color);
-            // Shared beam brightness, so the closed flower's colored ring hint looks alike in every color.
-            arc.dim.color = Color.Lerp(Theme.arcDim, BeamPalette.Even(Theme, beam), ArcHint).WithAlpha(ArcHintAlpha * (1f - arc.lit));
+            Color beam = BeamPalette.Of(arc.color == BeamColor.None ? Theme.petalBloom : Theme.GetBeamColor(arc.color));
+            // Same light color and strength in every color, so the ring (and its pre-bloom hint) look alike.
+            arc.dim.color = Color.Lerp(Theme.arcDim, beam, ArcHint).WithAlpha(ArcHintAlpha * (1f - arc.lit));
             arc.glow.color = beam.WithAlpha(arc.lit);
         }
 
@@ -404,25 +402,14 @@ namespace Beambloom
             }
             // Before the bloom the glow only shows colors that have actually arrived.
             BeamColor glowMask = IsBloomed || applied == BeamColor.None ? Required : applied;
-            Color coreGlowColor = Color.Lerp(Theme.Mix(glowMask), Color.white, 0.3f);
+            Color coreGlowColor = BeamPalette.Of(Color.Lerp(Theme.Mix(glowMask), Color.white, 0.3f));
             coreGlow.color = coreGlowColor.WithAlpha(Mathf.Lerp(0.10f * litFraction, 0.6f, bloom));
             coreSpark.color = Color.white.WithAlpha(0.35f * bloom);
 
             BeamColor haloMask = applied == BeamColor.None ? Required : applied;
-            Color haloColor = Theme.Mix(haloMask);
+            Color haloColor = BeamPalette.Of(Theme.Mix(haloMask));
             halo.color = haloColor.WithAlpha(Mathf.Lerp(0.10f * litFraction, 0.32f, bloom));
 
-            // Glow strength follows the shown color at the shared beam brightness (see BeamPalette); only reset on change.
-            if (glowMask != balancedCoreMask)
-            {
-                balancedCoreMask = glowMask;
-                VisualFactory.SetGlow(coreGlow, 1.5f * BeamPalette.Strength(Theme, coreGlowColor));
-            }
-            if (haloMask != balancedHaloMask)
-            {
-                balancedHaloMask = haloMask;
-                VisualFactory.SetGlow(halo, 1.3f * BeamPalette.Strength(Theme, haloColor));
-            }
         }
 
         ParticleSystem CreateBurst() =>

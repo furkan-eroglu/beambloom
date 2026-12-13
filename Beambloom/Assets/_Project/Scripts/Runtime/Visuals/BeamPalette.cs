@@ -3,52 +3,21 @@ using UnityEngine;
 namespace Beambloom
 {
     /// <summary>
-    /// Makes every beam color look the same pixel by pixel, apart from its hue. Each glowing color is drawn at the
-    /// same perceived brightness: the brightness the darkest beam color reaches at full strength. That way no
-    /// color ever has to be pushed past what the screen can show (which would clip it into a thicker, flatter
-    /// band), and bloom (no threshold, so it spreads every pixel in proportion to its light) treats them all alike.
-    /// Beam core lines use <see cref="Core"/>: one shared lightness and saturation, so each beam shows its own hue
-    /// (only the white beam has a white core). Source dots and arcs stay pure white and identical in every color.
-    /// Adding a color to the theme is all it takes; checked on the -bbbeamtest stage.
+    /// Beam light colors. Every beam color is its theme color, scaled once by the shared <see cref="Headroom"/>
+    /// so that no channel (plus bloom) ever reaches the screen's maximum: a clipped channel would change the
+    /// beam's pixel pattern. Beams, light sources, flower glow, sparks and contacts all use these colors.
     /// </summary>
     public static class BeamPalette
     {
-        /// <summary>Light multiplier that gives <paramref name="c"/> the shared beam brightness.</summary>
-        public static float Strength(Theme theme, Color c)
-        {
-            float lum = Luminance(c), peak = Peak(c);
-            if (lum <= 0.0001f) return 1f;
-            return Mathf.Min(SharedLuminance(theme) / lum, 1f / peak);
-        }
+        /// <summary>Shared linear scale for every beam color.</summary>
+        public const float Headroom = 0.85f;
 
-        /// <summary><paramref name="c"/> scaled to the shared beam brightness (for tints such as sparks and contacts).</summary>
-        public static Color Even(Theme theme, Color c)
+        /// <summary>Beam light color for theme color <paramref name="c"/>: the same color, scaled by <see cref="Headroom"/>.</summary>
+        public static Color Of(Color c)
         {
-            Color lin = c.linear * Strength(theme, c);
+            Color lin = c.linear * Headroom;
             return new Color(lin.r, lin.g, lin.b).gamma.WithAlpha(c.a);
         }
-
-        /// <summary>
-        /// A flat (non-glowing) tone of <paramref name="c"/> for flower parts: every beam hue gets the same OKLab
-        /// lightness <paramref name="lightness"/> and the same saturation (the most all hues can share there), so
-        /// petals, center markers and outlines match pixel by pixel apart from hue. Near-gray colors keep their own tint.
-        /// </summary>
-        public static Color Flat(Theme theme, Color c, float lightness)
-        {
-            ToOklab(c, out _, out float a, out float b);
-            float chroma = Mathf.Sqrt(a * a + b * b), hue = Mathf.Atan2(b, a);
-            if (chroma >= NeutralChroma) chroma = SharedChroma(theme, lightness);
-            return FromOklab(lightness, chroma * Mathf.Cos(hue), chroma * Mathf.Sin(hue)).WithAlpha(c.a);
-        }
-
-        const float NeutralChroma = 0.03f;
-
-        /// <summary>
-        /// Tinted core line color: every beam hue at the same OKLab <paramref name="lightness"/> and the same
-        /// saturation (the most all hues share there), so the cores match pixel by pixel apart from hue and never clip.
-        /// Near-gray colors (the white beam) get a neutral core of that lightness.
-        /// </summary>
-        public static Color Core(Theme theme, Color c, float lightness) => Flat(theme, c, lightness);
 
         /// <summary>
         /// <paramref name="c"/> with its OKLab lightness set to <paramref name="lightness"/>, keeping its hue and as much
@@ -66,27 +35,6 @@ namespace Beambloom
                 if (InGamut(lightness, mid * Mathf.Cos(hue), mid * Mathf.Sin(hue))) lo = mid; else hi = mid;
             }
             return FromOklab(lightness, lo * Mathf.Cos(hue), lo * Mathf.Sin(hue)).WithAlpha(c.a);
-        }
-
-        static float SharedChroma(Theme theme, float lightness)
-        {
-            float shared = float.MaxValue;
-            foreach (var bc in BeamColorUtil.All)
-            {
-                ToOklab(theme.GetBeamColor(bc), out _, out float a, out float b);
-                float chroma = Mathf.Sqrt(a * a + b * b);
-                if (chroma < NeutralChroma) continue;
-                float hue = Mathf.Atan2(b, a);
-                // The most chroma this hue can show at this lightness while staying on screen.
-                float lo = 0f, hi = chroma;
-                for (int i = 0; i < 24; i++)
-                {
-                    float mid = 0.5f * (lo + hi);
-                    if (InGamut(lightness, mid * Mathf.Cos(hue), mid * Mathf.Sin(hue))) lo = mid; else hi = mid;
-                }
-                shared = Mathf.Min(shared, lo);
-            }
-            return shared == float.MaxValue ? 0f : shared;
         }
 
         static void ToOklab(Color c, out float L, out float a, out float b)
@@ -123,30 +71,6 @@ namespace Beambloom
         {
             Vector3 v = OklabToLinear(L, a, b);
             return new Color(Mathf.Clamp01(v.x), Mathf.Clamp01(v.y), Mathf.Clamp01(v.z)).gamma;
-        }
-
-        /// <summary>The brightness the darkest beam color reaches with its strongest channel at full.</summary>
-        static float SharedLuminance(Theme theme)
-        {
-            float shared = float.MaxValue;
-            foreach (var bc in BeamColorUtil.All)
-            {
-                Color c = theme.GetBeamColor(bc);
-                shared = Mathf.Min(shared, Luminance(c) / Mathf.Max(Peak(c), 0.0001f));
-            }
-            return shared;
-        }
-
-        static float Luminance(Color c)
-        {
-            c = c.linear;
-            return 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
-        }
-
-        static float Peak(Color c)
-        {
-            c = c.linear;
-            return Mathf.Max(c.r, Mathf.Max(c.g, c.b));
         }
     }
 }

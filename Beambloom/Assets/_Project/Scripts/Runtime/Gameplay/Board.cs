@@ -194,7 +194,7 @@ namespace Beambloom
                 var view = beams[source];
                 float arrival = view.SetPath(pathBuffer, end);
                 // Light up the glass of every mirror this beam reflects off or stops at, as the beam front arrives.
-                Color beamColor = BeamPalette.Even(theme, theme.GetBeamColor(source.Color)); // contact glows match in every color
+                Color beamColor = BeamPalette.Of(theme.GetBeamColor(source.Color)); // contact glows match in every color
                 foreach (var t in touched) t.mirror.AddContact(beamColor, view.ArrivalTime(t.point));
                 if (blockedBy is { } b) b.source.AddContact(beamColor, view.ArrivalTime(b.point), b.dir);
                 if (stoppedBy is { } st) st.stone.AddContact(beamColor, view.ArrivalTime(st.point), st.dir);

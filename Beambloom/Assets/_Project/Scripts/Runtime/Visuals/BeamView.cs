@@ -16,8 +16,9 @@ namespace Beambloom
     }
 
     /// <summary>
-    /// Luminous beam for one light source. Three layers (soft haze and glow strips, tinted core line)
-    /// with rounded caps and a shimmer, light motes flowing along the path, glowing reflection points
+    /// Luminous beam for one light source: a single strip drawn with one shared pixel pattern
+    /// (<see cref="ProceduralArt.BeamMask"/>: crisp core plus soft glow, one texel per screen pixel, centered on a
+    /// pixel) in the beam's color, so every beam is the same pixel for pixel and only its color differs; light motes flowing along the path, glowing reflection points
     /// and small spark bursts when the beam front reaches a reflection.
     /// When the path changes, the shared prefix stays and the new part grows outward from the source.
     /// </summary>
@@ -28,8 +29,7 @@ namespace Beambloom
 
         Theme theme;
         Color color;
-        LineRenderer core;
-        BeamStrip haze, glow;
+        BeamStrip beam;
         SpriteRenderer tip;
         ParticleSystem sparks;
         Color evenColor;
@@ -48,67 +48,22 @@ namespace Beambloom
         /// </summary>
         public static bool Shimmer = true;
 
-        /// <summary>OKLab lightness of every beam's core line.</summary>
-        const float CoreLightness = 0.85f;
-
-        static Material coreMaterial;
-
-        /// <summary>The glow material set to draw over what is below instead of adding light.</summary>
-        static Material CoreMaterial(Theme t)
-        {
-            if (!coreMaterial)
-            {
-                coreMaterial = new Material(t.glowMaterial) { name = "BeamCore (runtime)" };
-                coreMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            }
-            return coreMaterial;
-        }
-
         public void Init(Theme t, Color beamColor, int sortBase = 0)
         {
             theme = t;
             color = beamColor;
 
-            // Every color is built the same way (see BeamPalette): two soft colored layers at the shared beam
-            // brightness and a crisp core line in the beam's own color at one shared lightness. The core is drawn
-            // over the glow (not added to it), so it shows exactly that lightness in every color: the beams match
-            // pixel by pixel apart from hue, and only the white beam has a white core.
-            float strength = BeamPalette.Strength(theme, color);
-            haze = new BeamStrip(transform, "Haze", theme.glowMaterial, theme.beamHazeWidth, color.WithAlpha(0.11f), sortBase);
-            glow = new BeamStrip(transform, "Glow", theme.glowMaterial, theme.beamGlowWidth, color.WithAlpha(0.5f), sortBase + 1);
-            core = MakeLine("Core", theme.beamCoreWidth, BeamPalette.Core(theme, color, CoreLightness), sortBase + 2);
-            core.sharedMaterial = CoreMaterial(theme);
-            float sh = Shimmer ? 1f : 0f;
-            VisualFactory.SetGlow(haze.Renderer, theme.beamHazeIntensity * strength, ProceduralArt.BeamProfile, 0.10f * sh);
-            VisualFactory.SetGlow(glow.Renderer, theme.beamGlowIntensity * strength, ProceduralArt.BeamProfile, 0.16f * sh);
-            VisualFactory.SetGlow(core, 1f, Texture2D.whiteTexture); // hard edges, no shimmer (would clip the brightest hues)
+            // Every beam is the same strip with the same pixel pattern; only its color differs.
+            Color light = BeamPalette.Of(color);
+            color = light;
+            beam = new BeamStrip(transform, "Beam", VisualFactory.BeamMaterial(theme), ProceduralArt.BeamGlowReach * 2f, light, sortBase);
 
-            evenColor = BeamPalette.Even(theme, color);
+            evenColor = light;
             tip = VisualFactory.Sprite(transform, "Tip", theme.GlowSprite, theme.glowMaterial, evenColor, sortBase + 4, 0.5f);
-            VisualFactory.SetGlow(tip, 1f); // below clipping, so the beam front looks alike in every color
+            VisualFactory.SetGlow(tip, 1f);
             tip.enabled = false;
 
             sparks = VisualFactory.CreateBurst(transform, theme, sortBase + 6, 0.4f, 1.6f, 0.03f, 0.08f, 0.4f, 0.9f, 2.8f);
-        }
-
-        LineRenderer MakeLine(string lineName, float width, Color c, int order)
-        {
-            var go = new GameObject(lineName);
-            go.transform.SetParent(transform, false);
-            var lr = go.AddComponent<LineRenderer>();
-            lr.useWorldSpace = true;
-            lr.sharedMaterial = theme.glowMaterial;
-            lr.widthMultiplier = width;
-            lr.startColor = lr.endColor = c;
-            lr.numCornerVertices = 12;
-            lr.numCapVertices = 24; // smooth round ends even on the wide haze line
-            lr.textureMode = LineTextureMode.Tile;
-            lr.alignment = LineAlignment.TransformZ;
-            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lr.receiveShadows = false;
-            lr.sortingOrder = order;
-            lr.positionCount = 0;
-            return lr;
         }
 
         /// <summary>Sets a new path. Returns seconds until the beam front reaches the end.</summary>
@@ -178,9 +133,7 @@ namespace Beambloom
         {
             if (path.Count < 2 || visible <= 0.001f)
             {
-                core.positionCount = 0;
-                haze.Build(buffer, 0, 0f, 0f);
-                glow.Build(buffer, 0, 0f, 0f);
+                beam.Build(buffer, 0, 0f, 0f);
                 tip.enabled = false;
                 return;
             }
@@ -204,9 +157,6 @@ namespace Beambloom
 
             bool complete = visible >= total - 0.0001f;
 
-            core.positionCount = count;
-            core.SetPositions(buffer);
-
             // Wide layers: fade in from the source (their start would otherwise show as a faint disc around
             // it), fade out at a piece that stops the beam and at the growing front (the tip glow covers it).
             // A beam stopped by a mirror ends with a hard cut under the mirror's dark border instead,
@@ -217,7 +167,6 @@ namespace Beambloom
             // (as wide as the well) stops at full width exactly at the well edge. The wider haze would
             // show a straight cut beside the well, so it fades out over its last stretch instead.
             // A stone works the same way: the glow ends under its body, the wide haze fades before its corners.
-            float hazeEndFade = complete && (end == BeamEnd.Source || end == BeamEnd.Blocked) ? SourceHazeFade : endFade;
 
             // A beam feeding a flower stops at its ring, but its soft layers run on to the flower's
             // center at full strength: the flower's opaque dark well covers that part, so the glow ends
@@ -239,9 +188,8 @@ namespace Beambloom
                 Vector3 dir = (buffer[count - 1] - buffer[count - 2]).normalized;
                 wideBuffer[count - 1] += dir * Crystal.RingRadius;
             }
-            Vector3[] wide = wideBuffer;
-            haze.Build(wide, count, StartFade, hazeEndFade);
-            glow.Build(wide, count, StartFade, endFade);
+            FitToPixels(count);
+            beam.Build(wideBuffer, count, StartFade, endFade);
 
             // Spark burst the moment the beam front passes a reflection point.
             for (int i = bendsReached + 1; i < path.Count - 1; i++)
@@ -270,9 +218,37 @@ namespace Beambloom
             tip.color = evenColor.WithAlpha(tipAlpha);
         }
 
+        int maskCore, maskHalf;
+
+        /// <summary>
+        /// Sizes the beam pattern in whole screen pixels (odd core, so it has a middle row) and moves the beam's
+        /// points onto pixel centers: every beam then covers the pixel grid the same way, row for row.
+        /// </summary>
+        void FitToPixels(int count)
+        {
+            Camera cam = Camera.main;
+            if (!cam || !cam.orthographic) return;
+            float ppu = cam.pixelHeight / (2f * cam.orthographicSize);
+            int core = Mathf.Max(3, Mathf.RoundToInt(theme.beamCoreWidth * ppu) | 1);
+            int half = Mathf.Max(core, Mathf.RoundToInt(ProceduralArt.BeamGlowReach * ppu));
+            if (core != maskCore || half != maskHalf)
+            {
+                maskCore = core; maskHalf = half;
+                VisualFactory.SetGlow(beam.Renderer, 1f, ProceduralArt.BeamMask(core, half));
+            }
+            beam.HalfWidth = (half + 0.5f) / ppu;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 sp = cam.WorldToScreenPoint(wideBuffer[i]);
+                sp.x = Mathf.Floor(sp.x) + 0.5f;
+                sp.y = Mathf.Floor(sp.y) + 0.5f;
+                Vector3 w = cam.ScreenToWorldPoint(sp);
+                wideBuffer[i] = new Vector3(w.x, w.y, wideBuffer[i].z);
+            }
+        }
+
         const float StartFade = 0.2f; // from the emitter center; its dark well has radius 0.21
         const float EndFade = 0.3f;
-        const float SourceHazeFade = 0.2f;
         const float HeadFade = 0.15f;
         Vector3[] wideBuffer = new Vector3[32];
 
@@ -296,11 +272,11 @@ namespace Beambloom
             while (motes.Count < needed)
             {
                 var m = VisualFactory.Sprite(transform, "Mote", theme.GlowSprite, theme.glowMaterial, color, 3, 0.16f);
-                VisualFactory.SetGlow(m, 2.6f);
+                VisualFactory.SetGlow(m, 1.6f);
                 motes.Add(m);
             }
 
-            Color moteColor = Color.Lerp(color, Color.white, 0.6f);
+            Color moteColor = color;
             for (int i = 0; i < motes.Count; i++)
             {
                 var m = motes[i];

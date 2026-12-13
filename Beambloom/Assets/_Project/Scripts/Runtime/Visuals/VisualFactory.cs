@@ -24,6 +24,20 @@ namespace Beambloom
             return sr;
         }
 
+        static Material beamMaterial;
+
+        /// <summary>Material for beams: the glow shader with normal alpha blending, so each beam pixel is exactly
+        /// background mixed with the beam color by the beam pattern's coverage.</summary>
+        public static Material BeamMaterial(Theme theme)
+        {
+            if (!beamMaterial)
+            {
+                beamMaterial = new Material(theme.glowMaterial) { name = "Beam (runtime)" };
+                beamMaterial.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            }
+            return beamMaterial;
+        }
+
         /// <summary>Sets the HDR intensity of the additive glow material on one renderer.</summary>
         public static void SetGlow(Renderer r, float intensity, Texture texture = null, float shimmer = 0f)
         {

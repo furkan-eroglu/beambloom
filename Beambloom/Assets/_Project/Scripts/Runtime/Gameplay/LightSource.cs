@@ -106,15 +106,15 @@ namespace Beambloom
             }
 
             // Built the same way in every color, like the beam (see BeamPalette): the core dot and the arc are pure
-            // white, and only the soft glow layers carry the color.
-            float tinted = BeamPalette.Strength(theme, tint);
+            // white, and the soft glow layers carry the beam's light color with the same strength in every color.
+            tint = BeamPalette.Of(tint);
             UnityEngine.Color core = UnityEngine.Color.white;
 
-            Add("Halo", theme.GlowSprite, theme.glowMaterial, tint.WithAlpha(0.28f), 0, 1.1f, 1.2f * tinted);
+            Add("Halo", theme.GlowSprite, theme.glowMaterial, tint.WithAlpha(0.28f), 0, 1.1f, 1.2f);
             Add("Well", theme.SourceSprite, theme.spriteMaterial, theme.pieceDark, 6, 0.42f);
-            Add("InnerGlow", theme.GlowSprite, theme.glowMaterial, tint.WithAlpha(0.5f), 7, 0.36f, 1.4f * tinted);
+            Add("InnerGlow", theme.GlowSprite, theme.glowMaterial, tint.WithAlpha(0.5f), 7, 0.36f, 1.4f);
             // Thin ring + bright arc share one pixel space, so they are exactly concentric.
-            Add("Ring", ProceduralArt.SourceRing, theme.glowMaterial, tint.WithAlpha(0.55f), 8, 1f, 1.6f * tinted);
+            Add("Ring", ProceduralArt.SourceRing, theme.glowMaterial, tint.WithAlpha(0.55f), 8, 1f, 1.6f);
             Add("Core", theme.CircleSprite, theme.glowMaterial, core, 9, 0.12f, 3.2f);
             var arc = Add("DirectionArc", ProceduralArt.SourceArc, theme.glowMaterial, core, 10, 1f, 2.8f);
             arc.transform.localRotation = Quaternion.Euler(0f, 0f, facing);
