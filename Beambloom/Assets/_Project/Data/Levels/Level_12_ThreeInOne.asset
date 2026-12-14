@@ -10,68 +10,50 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6675473300747ed4a91ff8d3d8e69599, type: 3}
-  m_Name: Level_12_ThreeLights
+  m_Name: Level_12_ThreeInOne
   m_EditorClassIdentifier: Beambloom.Runtime::Beambloom.LevelData
   width: 8
   height: 14
   pieces:
   - type: 0
-    cell: {x: 0, y: 11}
-    direction: 1
+    cell: {x: 1, y: 4}
+    direction: 0
     rotation: 0
     rotatable: 0
     color: 8
   - type: 0
-    cell: {x: 6, y: 12}
-    direction: 2
-    rotation: 0
-    rotatable: 0
-    color: 4
-  - type: 0
-    cell: {x: 6, y: 1}
-    direction: 0
+    cell: {x: 5, y: 12}
+    direction: 3
     rotation: 0
     rotatable: 0
     color: 1
+  - type: 0
+    cell: {x: 6, y: 2}
+    direction: 0
+    rotation: 0
+    rotatable: 0
+    color: 4
   - type: 1
-    cell: {x: 4, y: 11}
+    cell: {x: 1, y: 8}
     direction: 0
     rotation: 0
     rotatable: 1
     color: 0
   - type: 1
-    cell: {x: 4, y: 7}
+    cell: {x: 3, y: 12}
     direction: 0
     rotation: 0
     rotatable: 1
     color: 0
   - type: 1
-    cell: {x: 6, y: 6}
-    direction: 0
-    rotation: 3
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 4, y: 6}
-    direction: 0
-    rotation: 0
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 6, y: 4}
+    cell: {x: 6, y: 8}
     direction: 0
     rotation: 1
     rotatable: 1
     color: 0
   - type: 3
-    cell: {x: 2, y: 7}
+    cell: {x: 3, y: 8}
     direction: 0
     rotation: 0
     rotatable: 0
-    color: 8
-  - type: 3
-    cell: {x: 4, y: 4}
-    direction: 0
-    rotation: 0
-    rotatable: 0
-    color: 5
+    color: 13
