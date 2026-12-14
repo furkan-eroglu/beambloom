@@ -79,6 +79,11 @@ namespace Beambloom
                         ScreenCapture.CaptureScreenshot(Path.Combine(outDir, a[1] + ".png"), a.Length > 2 ? int.Parse(a[2]) : 1);
                         yield return null;
                         break;
+                    case "r":
+                        // r name W H: render the main camera straight into a W x H texture (same aspect as the
+                        // window) so beam pixel masks are built for that resolution, unlike an upscaled capture.
+                        yield return RenderShot(Path.Combine(outDir, a[1] + ".png"), int.Parse(a[2]), int.Parse(a[3]));
+                        break;
                     case "m":
                         if (MainMenu.Instance) MainMenu.Instance.SimulateClick(a[1]);
                         break;
@@ -95,6 +100,28 @@ namespace Beambloom
                         yield break;
                 }
             }
+        }
+
+        static IEnumerator RenderShot(string path, int width, int height)
+        {
+            var cam = Camera.main;
+            var rt = new RenderTexture(width, height, 24, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB);
+            cam.targetTexture = rt;
+            // A few frames so pixel-snapped pieces and beam masks rebuild for the new pixel size.
+            for (int i = 0; i < 3; i++) yield return null;
+            yield return new WaitForEndOfFrame();
+            cam.Render();
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false, false);
+            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            cam.targetTexture = null;
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Destroy(tex);
+            rt.Release();
+            Destroy(rt);
         }
     }
 }

@@ -19,7 +19,7 @@ OUT = os.path.join(ROOT, "Brand")
 LOGO_KIT = os.path.join(ROOT, "Brand", "01_Logo")
 ICON_KIT = os.path.join(ROOT, "Brand", "02_AppIcon")
 FONT_FILE = os.path.join(ROOT, "Brand", "09_Fonts", "Fredoka[wdth,wght].ttf")
-SHOT = os.path.join(ROOT, "Screenshots", "v16_level11_bloom.png")
+SHOT = os.path.join(ROOT, "Screenshots", "level11_bloom.png")
 STUDIO = "Girinci Games"
 
 # Brand palette

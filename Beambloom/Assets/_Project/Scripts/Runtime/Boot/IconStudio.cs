@@ -118,6 +118,7 @@ namespace Beambloom
 
                 // Solid mirror bodies in the themed icon: the translucent glass would otherwise drop out
                 // and leave only a thin outline that disappears at small sizes.
+                if (Mode == "mono") board.gameObject.AddComponent<MonoGlowHider>();
                 if (Mode == "mono")
                     foreach (var m in board.GetComponentsInChildren<Mirror>())
                     foreach (var sr in m.GetComponentsInChildren<SpriteRenderer>())
@@ -158,6 +159,24 @@ namespace Beambloom
             }
             else
                 fitter.SetOverride(bounds.center, Mathf.Max(bounds.width, bounds.height) * 0.5f / contentFill);
+        }
+    }
+
+    /// <summary>
+    /// Themed (monochrome) icon: the beam glow, halos and rings are drawn as soft sprites, not by bloom,
+    /// so they are hidden by name every frame (beams and the flower ring appear after the first solve).
+    /// </summary>
+    sealed class MonoGlowHider : MonoBehaviour
+    {
+        static readonly HashSet<string> Hidden = new HashSet<string>
+        {
+            "Glow", "Halo", "InnerGlow", "Ring", "CoreGlow", "Lit", "Dim", "Outline", "TouchHalo", "PinGlow"
+        };
+
+        void LateUpdate()
+        {
+            foreach (var r in GetComponentsInChildren<Renderer>())
+                if (r.enabled && Hidden.Contains(r.gameObject.name)) r.enabled = false;
         }
     }
 }
