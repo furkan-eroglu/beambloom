@@ -42,7 +42,7 @@ namespace Beambloom
             bool showMenu = menu != null;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_STANDALONE
             // Scripted level tests and the icon renderer go straight to the board.
-            if (AutoTest.StartLevelOverride >= 0 || IconStudio.Active || BeamTestStage.Active) showMenu = false;
+            if (AutoTest.StartLevelOverride >= 0 || IconStudio.Active || BeamTestStage.Active || PortalPreview.Active) showMenu = false;
 #endif
             if (showMenu) StartCoroutine(MenuRoutine());
             else
@@ -114,6 +114,14 @@ namespace Beambloom
             {
                 // App icon render: a staged scene, no HUD, framed tightly.
                 IconStudio.Build(board, theme, cameraFitter);
+                hud.gameObject.SetActive(false);
+                fader.color = fader.color.WithAlpha(0f);
+                busy = false;
+                yield break;
+            }
+            if (PortalPreview.Active)
+            {
+                PortalPreview.Build(board, theme, cameraFitter);
                 hud.gameObject.SetActive(false);
                 fader.color = fader.color.WithAlpha(0f);
                 busy = false;

@@ -24,6 +24,10 @@ namespace Beambloom
 
         [Tooltip("Source: beam color. Crystal: colors needed to bloom (None = any light).")]
         public BeamColor color;
+
+        [Tooltip("Portal only: which pair it belongs to (0 = circle, 1 = diamond, 2 = hexagon). Exactly two portals share a pair.")]
+        [Range(0, 2)]
+        public int pair;
     }
 
     /// <summary>A single level: grid size + pieces.</summary>

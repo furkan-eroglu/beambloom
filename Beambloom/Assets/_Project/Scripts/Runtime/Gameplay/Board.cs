@@ -35,13 +35,17 @@ namespace Beambloom
         readonly List<LightSource> sources = new();
         readonly List<Mirror> mirrors = new();
         readonly List<Crystal> crystals = new();
-        readonly Dictionary<LightSource, BeamView> beams = new();
+        readonly List<Portal> portals = new();
+        /// <summary>Each source's beam, one view per straight run between portals (index 0 leaves the source).</summary>
+        readonly Dictionary<LightSource, List<BeamView>> beams = new();
+        readonly List<List<Vector3>> segmentPoints = new();
+        readonly List<BeamEnd> segmentEnds = new();
         readonly Dictionary<Crystal, (BeamColor mask, float delay)> incoming = new();
         readonly List<Vector3> pathBuffer = new();
         readonly HashSet<(Vector2Int, Vector2Int)> visited = new();
-        readonly List<(Mirror mirror, int point)> touched = new();
-        (LightSource source, Dir dir, int point)? blockedBy;
-        (Blocker stone, Dir dir, int point)? stoppedBy;
+        readonly List<(Mirror mirror, int segment, int point)> touched = new();
+        (LightSource source, Dir dir, int segment, int point)? blockedBy;
+        (Blocker stone, Dir dir, int segment, int point)? stoppedBy;
         readonly List<Blocker> blockers = new();
 
         public bool InputLocked { get; set; }
@@ -76,6 +80,7 @@ namespace Beambloom
                     PieceType.Source => Create<LightSource>("Source"),
                     PieceType.Mirror => Create<Mirror>("Mirror"),
                     PieceType.Blocker => Create<Blocker>("Blocker"),
+                    PieceType.Portal => Create<Portal>("Portal"),
                     _ => Create<Crystal>("Crystal")
                 };
                 piece.transform.position = CellToWorld(spec.cell);
@@ -87,6 +92,7 @@ namespace Beambloom
                     case LightSource s: sources.Add(s); break;
                     case Blocker b: blockers.Add(b); break;
                     case Mirror m: mirrors.Add(m); break;
+                    case Portal p: portals.Add(p); break;
                     case Crystal c:
                         crystals.Add(c);
                         c.BloomChanged += OnBloomChanged;
@@ -94,16 +100,28 @@ namespace Beambloom
                 }
             }
 
-            foreach (var s in sources)
+            // Pair the portals: the first two with the same pair index lead to each other.
+            foreach (var p in portals)
             {
-                var view = new GameObject("Beam_" + s.Color).AddComponent<BeamView>();
-                view.transform.SetParent(content, false);
-                view.Init(theme, theme.GetBeamColor(s.Color));
-                view.Kind = s.Color;
-                beams[s] = view;
+                if (p.Partner) continue;
+                foreach (var q in portals)
+                    if (q != p && !q.Partner && q.Pair == p.Pair) { p.Partner = q; q.Partner = p; break; }
+                if (!p.Partner) Debug.LogWarning($"[Beambloom] {level.name}: portal at {p.Cell} has no partner.");
             }
 
+            foreach (var s in sources) beams[s] = new List<BeamView> { CreateBeamView(s, 0, null) };
+
             RecomputeBeams();
+        }
+
+        BeamView CreateBeamView(LightSource s, int segment, BeamView feeder)
+        {
+            var view = new GameObject(segment == 0 ? "Beam_" + s.Color : $"Beam_{s.Color}_{segment}").AddComponent<BeamView>();
+            view.transform.SetParent(content, false);
+            view.Init(theme, theme.GetBeamColor(s.Color));
+            view.Kind = s.Color;
+            view.Feeder = feeder;
+            return view;
         }
 
         T Create<T>(string pieceName) where T : Piece
@@ -120,6 +138,7 @@ namespace Beambloom
             mirrors.Clear();
             blockers.Clear();
             crystals.Clear();
+            portals.Clear();
             beams.Clear();
         }
 
@@ -191,14 +210,21 @@ namespace Beambloom
 
             foreach (var source in sources)
             {
-                BeamEnd end = Trace(source, pathBuffer, out Crystal hit);
-                var view = beams[source];
-                float arrival = view.SetPath(pathBuffer, end);
+                int count = Trace(source, out Crystal hit);
+                var views = beams[source];
+                while (views.Count < count) views.Add(CreateBeamView(source, views.Count, views[views.Count - 1]));
+                float arrival = 0f;
+                // Parts in order, so each one knows how far its feeder still has to grow; unused parts are emptied.
+                for (int i = 0; i < views.Count; i++)
+                {
+                    if (i < count) arrival = views[i].SetPath(segmentPoints[i], segmentEnds[i]);
+                    else { pathBuffer.Clear(); views[i].SetPath(pathBuffer, BeamEnd.Edge); }
+                }
                 // Light up the glass of every mirror this beam reflects off or stops at, as the beam front arrives.
                 Color beamColor = BeamPalette.Of(theme.GetBeamColor(source.Color)); // contact glows match in every color
-                foreach (var t in touched) t.mirror.AddContact(beamColor, view.ArrivalTime(t.point));
-                if (blockedBy is { } b) b.source.AddContact(beamColor, view.ArrivalTime(b.point), b.dir);
-                if (stoppedBy is { } st) st.stone.AddContact(beamColor, view.ArrivalTime(st.point), st.dir);
+                foreach (var t in touched) t.mirror.AddContact(beamColor, views[t.segment].ArrivalTime(t.point));
+                if (blockedBy is { } b) b.source.AddContact(beamColor, views[b.segment].ArrivalTime(b.point), b.dir);
+                if (stoppedBy is { } st) st.stone.AddContact(beamColor, views[st.segment].ArrivalTime(st.point), st.dir);
                 if (hit != null)
                 {
                     var current = incoming[hit];
@@ -216,9 +242,16 @@ namespace Beambloom
         /// <summary>Where a beam stopped by a stone ends: inside the stone's face (half size 0.35), under its opaque body.</summary>
         const float BlockedEndInset = 0.3f;
 
-        BeamEnd Trace(LightSource source, List<Vector3> points, out Crystal hit)
+        /// <summary>
+        /// Follows a source's beam. Each straight run between portals becomes one part in
+        /// <see cref="segmentPoints"/> / <see cref="segmentEnds"/>; returns how many parts there are.
+        /// </summary>
+        int Trace(LightSource source, out Crystal hit)
         {
-            points.Clear();
+            int seg = 0;
+            List<Vector3> points = SegmentList(0);
+            segmentEnds.Clear();
+            int Finish(BeamEnd e) { segmentEnds.Add(e); return seg + 1; }
             visited.Clear();
             touched.Clear();
             blockedBy = null;
@@ -240,7 +273,7 @@ namespace Beambloom
                     // A beam that leaves the board keeps going until it is well past the screen edge,
                     // so it never seems to stop in mid-air.
                     points.Add(CellToWorld(pos) + (Vector3)(Vector2)dir * (0.5f * CellSize + OffscreenRun));
-                    return BeamEnd.Edge;
+                    return Finish(BeamEnd.Edge);
                 }
 
                 pos = next;
@@ -254,7 +287,7 @@ namespace Beambloom
                         if (!visited.Add((pos, dir)))
                         {
                             points.Add(CellToWorld(pos));
-                            return BeamEnd.Loop;
+                            return Finish(BeamEnd.Loop);
                         }
 
                         Vector2Int? outDir = mirror.Reflect(dir);
@@ -262,14 +295,14 @@ namespace Beambloom
                         {
                             // Stops on the glass face; the mirror's contact light takes over from there.
                             points.Add(CellToWorld(pos) - (Vector3)(Vector2)dir * (0.07f));
-                            touched.Add((mirror, points.Count - 1));
-                            return BeamEnd.Mirror;
+                            touched.Add((mirror, seg, points.Count - 1));
+                            return Finish(BeamEnd.Mirror);
                         }
 
                         if (outDir.Value != dir)
                         {
                             points.Add(CellToWorld(pos));
-                            touched.Add((mirror, points.Count - 1));
+                            touched.Add((mirror, seg, points.Count - 1));
                             dir = outDir.Value;
                         }
                         continue;
@@ -277,24 +310,43 @@ namespace Beambloom
                     case Crystal crystal:
                         points.Add(CellToWorld(pos) - (Vector3)(Vector2)dir * (Crystal.RingRadius));
                         hit = crystal;
-                        return BeamEnd.Crystal;
+                        return Finish(BeamEnd.Crystal);
                     case LightSource other:
                         // Runs into the source's dark well (hidden there); its ring lights up on that side.
                         points.Add(CellToWorld(pos));
-                        blockedBy = (other, DirUtil.FromVector(dir), points.Count - 1);
-                        return BeamEnd.Source;
+                        blockedBy = (other, DirUtil.FromVector(dir), seg, points.Count - 1);
+                        return Finish(BeamEnd.Source);
+                    case Portal portal:
+                    {
+                        // Runs into the opening; this part ends at its center (under its dark tunnel).
+                        points.Add(CellToWorld(pos));
+                        if (!portal.Partner || !visited.Add((pos, dir))) return Finish(BeamEnd.Portal);
+                        segmentEnds.Add(BeamEnd.Portal);
+                        // ... and goes on from the partner's center in the same direction, as a new part.
+                        pos = portal.Partner.Cell;
+                        points = SegmentList(++seg);
+                        points.Add(CellToWorld(pos) + (Vector3)(Vector2)dir * SourceBeamOffset);
+                        continue;
+                    }
                     case Blocker stone:
                         // Ends under the stone, a little inside its face (hidden there); the face lights up instead.
                         points.Add(CellToWorld(pos) - (Vector3)(Vector2)dir * (BlockedEndInset));
-                        stoppedBy = (stone, DirUtil.FromVector(dir), points.Count - 1);
-                        return BeamEnd.Blocked;
+                        stoppedBy = (stone, DirUtil.FromVector(dir), seg, points.Count - 1);
+                        return Finish(BeamEnd.Blocked);
                     default:
                         points.Add(CellToWorld(pos) - (Vector3)(Vector2)dir * (0.38f));
-                        return BeamEnd.Blocked;
+                        return Finish(BeamEnd.Blocked);
                 }
             }
 
-            return BeamEnd.Loop;
+            return Finish(BeamEnd.Loop);
+        }
+
+        List<Vector3> SegmentList(int index)
+        {
+            while (segmentPoints.Count <= index) segmentPoints.Add(new List<Vector3>());
+            segmentPoints[index].Clear();
+            return segmentPoints[index];
         }
 
         void OnBloomChanged(Crystal _)

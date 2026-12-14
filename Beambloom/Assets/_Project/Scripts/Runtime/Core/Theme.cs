@@ -14,6 +14,8 @@ namespace Beambloom
         public Material spriteMaterial;
         [Tooltip("Additive HDR material for beams, halos and particles")]
         public Material glowMaterial;
+        [Tooltip("Portal opening (Beambloom/Portal shader)")]
+        public Material portalMaterial;
 
         [Header("Velvet background")]
         public Color backgroundTop = new(0.094f, 0.114f, 0.204f);    // #181D34: one even color, pieces can sit anywhere

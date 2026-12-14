@@ -12,6 +12,8 @@ namespace Beambloom
         Crystal,
         /// <summary>Stopped by another light source: the beam runs into its dark well and the ring lights up.</summary>
         Source,
+        /// <summary>Entered a portal: the beam runs into its dark opening (and goes on from its partner).</summary>
+        Portal,
         Loop
     }
 
@@ -33,6 +35,17 @@ namespace Beambloom
 
         /// <summary>Which beam color this is (for the mixed color where two beams cross).</summary>
         public BeamColor Kind { get; set; }
+
+        /// <summary>
+        /// The beam part this one continues (the part before a portal), or null for the part leaving the source.
+        /// This part only grows once its feeder has fully reached the portal.
+        /// </summary>
+        public BeamView Feeder { get; set; }
+
+        bool Complete => path.Count >= 2 && visible >= total - 0.0001f;
+
+        /// <summary>Seconds until this part may start growing (its feeders still have to reach their portals).</summary>
+        float Delay => Feeder ? Feeder.Delay + Mathf.Max(0f, (Feeder.total - Feeder.visible) / Mathf.Max(0.01f, theme.beamGrowSpeed)) : 0f;
 
         static readonly List<BeamView> active = new();
         static Sprite crossSprite;
@@ -99,15 +112,17 @@ namespace Beambloom
             bendsReached = 0;
             for (int i = 1; i < path.Count - 1; i++)
                 if (cumulative[i] <= visible) bendsReached = i;
+            if (Feeder && !Feeder.Complete) visible = 0f;
             Apply();
-            return Mathf.Max(0f, (total - visible) / Mathf.Max(0.01f, theme.beamGrowSpeed));
+            if (path.Count < 2) return Delay;
+            return Delay + Mathf.Max(0f, (total - visible) / Mathf.Max(0.01f, theme.beamGrowSpeed));
         }
 
         /// <summary>Seconds until the beam front reaches path point <paramref name="index"/> (0 if already lit).</summary>
         public float ArrivalTime(int index)
         {
             if (index < 0 || index >= cumulative.Count) return 0f;
-            return Mathf.Max(0f, (cumulative[index] - visible) / Mathf.Max(0.01f, theme.beamGrowSpeed));
+            return Delay + Mathf.Max(0f, (cumulative[index] - visible) / Mathf.Max(0.01f, theme.beamGrowSpeed));
         }
 
         float CommonLength(List<Vector3> pts)
@@ -131,15 +146,33 @@ namespace Beambloom
             return len;
         }
 
+        Vector4 snappedFor;
+
         void Update()
         {
-            if (visible < total)
+            if (Feeder && !Feeder.Complete)
+            {
+                // Waits (unlit) until the light reaches the portal this part leaves from.
+                if (visible > 0f) { visible = 0f; bendsReached = 0; Apply(); }
+            }
+            else if (visible < total)
             {
                 visible = Mathf.MoveTowards(visible, total, theme.beamGrowSpeed * Time.deltaTime);
                 Apply();
             }
+            else if (CameraPixelGrid() != snappedFor) Apply(); // screen size or framing changed: snap to the new pixel grid
+            snappedFor = CameraPixelGrid();
             flowOffset = (flowOffset + theme.beamFlowSpeed * Time.deltaTime) % MoteSpacing;
             UpdateMotes();
+        }
+
+        /// <summary>What the beam's pixel snapping depends on: screen size, zoom and camera position.</summary>
+        static Vector4 CameraPixelGrid()
+        {
+            Camera cam = Camera.main;
+            if (!cam) return Vector4.zero;
+            Vector3 p = cam.transform.position;
+            return new Vector4(cam.pixelWidth * 4096f + cam.pixelHeight, cam.orthographicSize, p.x, p.y);
         }
 
         void Apply()
@@ -177,7 +210,7 @@ namespace Beambloom
             // A beam stopped by a mirror ends with a hard cut under the mirror's dark border instead,
             // where the glass contact light takes over.
             float endFade = !complete ? HeadFade
-                : end == BeamEnd.Edge || end == BeamEnd.Mirror || end == BeamEnd.Crystal || end == BeamEnd.Source || end == BeamEnd.Blocked ? 0f : EndFade;
+                : end == BeamEnd.Edge || end == BeamEnd.Mirror || end == BeamEnd.Crystal || end == BeamEnd.Source || end == BeamEnd.Portal || end == BeamEnd.Blocked ? 0f : EndFade;
             // A beam stopped by a light source ends at its center, under the opaque dark well: the glow
             // (as wide as the well) stops at full width exactly at the well edge. The wider haze would
             // show a straight cut beside the well, so it fades out over its last stretch instead.

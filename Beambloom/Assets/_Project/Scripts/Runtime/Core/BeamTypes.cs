@@ -29,7 +29,8 @@ namespace Beambloom
         Source,
         Mirror,
         Blocker,
-        Crystal
+        Crystal,
+        Portal
     }
 
     public static class DirUtil
