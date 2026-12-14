@@ -16,55 +16,67 @@ MonoBehaviour:
   height: 14
   pieces:
   - type: 0
-    cell: {x: 1, y: 2}
-    direction: 0
+    cell: {x: 1, y: 7}
+    direction: 1
     rotation: 0
     rotatable: 0
-    color: 8
+    color: 1
   - type: 0
-    cell: {x: 3, y: 2}
+    cell: {x: 4, y: 1}
     direction: 0
     rotation: 0
     rotatable: 0
     color: 4
   - type: 0
-    cell: {x: 6, y: 12}
+    cell: {x: 4, y: 12}
     direction: 2
     rotation: 0
     rotatable: 0
-    color: 1
+    color: 8
   - type: 1
-    cell: {x: 1, y: 10}
+    cell: {x: 2, y: 7}
     direction: 0
-    rotation: 0
+    rotation: 1
     rotatable: 1
     color: 0
   - type: 1
-    cell: {x: 3, y: 6}
+    cell: {x: 2, y: 9}
     direction: 0
     rotation: 3
     rotatable: 1
     color: 0
   - type: 1
-    cell: {x: 6, y: 8}
+    cell: {x: 4, y: 7}
+    direction: 0
+    rotation: 2
+    rotatable: 1
+    color: 0
+  - type: 1
+    cell: {x: 4, y: 11}
     direction: 0
     rotation: 0
     rotatable: 1
     color: 0
+  - type: 1
+    cell: {x: 6, y: 7}
+    direction: 0
+    rotation: 2
+    rotatable: 1
+    color: 0
   - type: 3
-    cell: {x: 2, y: 8}
+    cell: {x: 2, y: 4}
     direction: 0
     rotation: 0
     rotatable: 0
     color: 1
   - type: 3
-    cell: {x: 4, y: 10}
+    cell: {x: 6, y: 4}
     direction: 0
     rotation: 0
     rotatable: 0
     color: 8
   - type: 3
-    cell: {x: 6, y: 6}
+    cell: {x: 6, y: 9}
     direction: 0
     rotation: 0
     rotatable: 0

@@ -16,152 +16,98 @@ MonoBehaviour:
   height: 14
   pieces:
   - type: 0
-    cell: {x: 1, y: 0}
-    direction: 0
-    rotation: 0
-    rotatable: 0
-    color: 16
-  - type: 0
-    cell: {x: 4, y: 6}
-    direction: 3
-    rotation: 0
-    rotatable: 0
-    color: 32
-  - type: 0
-    cell: {x: 5, y: 7}
+    cell: {x: 1, y: 1}
     direction: 0
     rotation: 0
     rotatable: 0
     color: 4
   - type: 0
-    cell: {x: 7, y: 2}
-    direction: 2
-    rotation: 0
-    rotatable: 0
-    color: 1
-  - type: 1
-    cell: {x: 1, y: 1}
-    direction: 0
-    rotation: 1
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 1, y: 5}
-    direction: 0
-    rotation: 0
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 1, y: 6}
-    direction: 0
-    rotation: 2
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 1, y: 9}
-    direction: 0
-    rotation: 0
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 2, y: 2}
-    direction: 0
-    rotation: 3
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 2, y: 3}
-    direction: 0
-    rotation: 2
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 2, y: 4}
-    direction: 0
-    rotation: 1
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 2, y: 6}
-    direction: 0
-    rotation: 1
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 3, y: 0}
-    direction: 0
-    rotation: 2
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 3, y: 2}
-    direction: 0
-    rotation: 3
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 4, y: 9}
-    direction: 0
-    rotation: 3
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 5, y: 5}
-    direction: 0
-    rotation: 1
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 5, y: 9}
-    direction: 0
-    rotation: 0
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 6, y: 5}
-    direction: 0
-    rotation: 0
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 7, y: 0}
-    direction: 0
-    rotation: 0
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 7, y: 9}
-    direction: 0
-    rotation: 3
-    rotatable: 1
-    color: 0
-  - type: 1
-    cell: {x: 7, y: 11}
-    direction: 0
-    rotation: 2
-    rotatable: 1
-    color: 0
-  - type: 2
-    cell: {x: 0, y: 1}
+    cell: {x: 4, y: 5}
     direction: 0
     rotation: 0
     rotatable: 0
-    color: 0
-  - type: 2
-    cell: {x: 6, y: 8}
-    direction: 0
-    rotation: 0
-    rotatable: 0
-    color: 0
-  - type: 3
-    cell: {x: 4, y: 11}
-    direction: 0
-    rotation: 0
-    rotatable: 0
-    color: 36
-  - type: 3
+    color: 8
+  - type: 0
     cell: {x: 5, y: 2}
     direction: 0
     rotation: 0
     rotatable: 0
-    color: 17
+    color: 32
+  - type: 0
+    cell: {x: 5, y: 10}
+    direction: 3
+    rotation: 0
+    rotatable: 0
+    color: 16
+  - type: 1
+    cell: {x: 1, y: 4}
+    direction: 0
+    rotation: 3
+    rotatable: 1
+    color: 0
+  - type: 1
+    cell: {x: 2, y: 12}
+    direction: 0
+    rotation: 0
+    rotatable: 1
+    color: 0
+  - type: 1
+    cell: {x: 3, y: 4}
+    direction: 0
+    rotation: 1
+    rotatable: 1
+    color: 0
+  - type: 1
+    cell: {x: 3, y: 7}
+    direction: 0
+    rotation: 1
+    rotatable: 1
+    color: 0
+  - type: 1
+    cell: {x: 4, y: 8}
+    direction: 0
+    rotation: 1
+    rotatable: 1
+    color: 0
+  - type: 1
+    cell: {x: 4, y: 10}
+    direction: 0
+    rotation: 2
+    rotatable: 1
+    color: 0
+  - type: 1
+    cell: {x: 4, y: 12}
+    direction: 0
+    rotation: 2
+    rotatable: 1
+    color: 0
+  - type: 1
+    cell: {x: 5, y: 4}
+    direction: 0
+    rotation: 2
+    rotatable: 1
+    color: 0
+  - type: 1
+    cell: {x: 5, y: 6}
+    direction: 0
+    rotation: 3
+    rotatable: 1
+    color: 0
+  - type: 3
+    cell: {x: 1, y: 7}
+    direction: 0
+    rotation: 0
+    rotatable: 0
+    color: 32
+  - type: 3
+    cell: {x: 2, y: 10}
+    direction: 0
+    rotation: 0
+    rotatable: 0
+    color: 24
+  - type: 3
+    cell: {x: 3, y: 2}
+    direction: 0
+    rotation: 0
+    rotatable: 0
+    color: 4

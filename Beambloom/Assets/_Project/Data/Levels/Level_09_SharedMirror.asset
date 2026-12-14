@@ -42,7 +42,7 @@ MonoBehaviour:
   - type: 1
     cell: {x: 4, y: 7}
     direction: 0
-    rotation: 3
+    rotation: 0
     rotatable: 1
     color: 0
   - type: 1
