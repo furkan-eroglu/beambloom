@@ -13,6 +13,9 @@ Shader "Beambloom/IceRocket"
         _RimHalf ("Rim half width (world)", Float) = 0.0065
         [HDR] _LineColor ("Line color", Color) = (1.66,1.73,1.8,1)
         _Fill ("Rocket fill", Color) = (0.055,0.068,0.115,1)
+        _Body ("Rocket body", Color) = (0.95,0.92,0.86,1)
+        _Accent ("Rocket nose and fins", Color) = (0.96,0.42,0.40,1)
+        _Nozzle ("Rocket nozzle and window frame", Color) = (0.36,0.42,0.58,1)
         _IceTop ("Ice top", Color) = (0.80,0.92,1,0.62)
         _IceBottom ("Ice bottom", Color) = (0.52,0.70,0.95,0.50)
         [HDR] _Window ("Rocket window", Color) = (0.6,0.75,1,1)
@@ -42,7 +45,7 @@ Shader "Beambloom/IceRocket"
             CBUFFER_START(UnityPerMaterial)
                 float4 _MainTex_ST;
                 float _Kind, _QuadSize, _Half, _Corner, _RimHalf, _Lit, _Phase, _Scale;
-                float4 _LineColor, _Fill, _IceTop, _IceBottom, _Window, _A, _B, _C;
+                float4 _LineColor, _Fill, _Body, _Accent, _Nozzle, _IceTop, _IceBottom, _Window, _A, _B, _C;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; };
@@ -151,24 +154,30 @@ Shader "Beambloom/IceRocket"
                     float fin = (SdTriangle(f, float2(0.085, 0.0), float2(0.215, -0.235), float2(0.055, -0.205)) - 0.012) * sc;
                     float nozzle = SdBox(q - float2(0.0, -0.245), float2(0.058, 0.032), 0.012) * sc;
                     float hull = min(min(body, fin), nozzle);
+                    // Coloured card cut-outs: cream body, coral nose and fins, slate nozzle, a small blue porthole.
+                    // The right half of each part is a shade darker, like card folded down the middle.
                     float fill = Cover(hull, aa);
-                    float lineA = Line(hull, _RimHalf, aa);
-                    // The body's own outline over the fins and nozzle, so it reads as in front of them.
-                    lineA = max(lineA, Line(body, _RimHalf, aa) * Cover(min(fin, nozzle) - _RimHalf, aa));
-                    // Nose band.
-                    float band = Line((q.y - 0.185) * sc, _RimHalf, aa) * Cover(body + _RimHalf, aa);
-                    lineA = max(lineA, band);
-                    // Window: glass disc with a rim; glows when the fuse is lit.
+                    float shade = lerp(1.0, 0.86, smoothstep(-aa, aa, p.x));
+                    float3 col = _Nozzle.rgb;
+                    col = lerp(col, _Accent.rgb, Cover(fin, aa));
+                    float bodyIn = Cover(body, aa);
+                    float nose = Cover(-(q.y - 0.185) * sc, aa);
+                    col = lerp(col, lerp(_Body.rgb, _Accent.rgb, nose), bodyIn);
+                    // A thin dark seam where the body overlaps the fins and nozzle, and under the nose.
+                    float seam = Line(body, _RimHalf, aa) * Cover(min(fin, nozzle) - _RimHalf, aa);
+                    seam = max(seam, Line((q.y - 0.185) * sc, _RimHalf * 0.8, aa) * Cover(body + _RimHalf, aa));
+                    col = lerp(col, col * 0.62, seam);
+                    col *= shade;
+                    // Porthole: slate frame, blue glass that glows when the fuse is lit, one white glint.
                     float w = (length(q - float2(0.0, 0.05)) - 0.058) * sc;
-                    float glass = Cover(w, aa);
-                    float wl = Line(w, _RimHalf, aa);
-                    float3 col = _Fill.rgb;
-                    float3 win = lerp(_Window.rgb * 0.55, _Window.rgb * 1.6, _Lit);
-                    // Small highlight on the glass.
-                    float hl = Cover((length(q - float2(-0.018, 0.068)) - 0.014) * sc, aa) * 0.7;
+                    float frame = Cover(w - _RimHalf * 2.2, aa);
+                    float glass = Cover(w + _RimHalf * 0.6, aa);
+                    float3 win = lerp(_Window.rgb * 0.75, _Window.rgb * 1.7, _Lit);
+                    col = lerp(col, _Nozzle.rgb, frame);
                     col = lerp(col, win, glass);
-                    col = lerp(col, _LineColor.rgb, saturate(max(lineA, wl) + hl * glass));
-                    o = half4(col, max(fill, max(lineA, wl)));
+                    float hl = Cover((length(q - float2(-0.019, 0.07)) - 0.013) * sc, aa) * 0.85;
+                    col = lerp(col, float3(1.0, 1.0, 1.0), hl * glass);
+                    o = half4(col, fill);
                 }
                 o.rgb *= i.color.rgb;
                 o.a *= i.color.a;
