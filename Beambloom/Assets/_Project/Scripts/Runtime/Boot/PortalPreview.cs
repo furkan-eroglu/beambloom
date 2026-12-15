@@ -47,6 +47,23 @@ namespace Beambloom
             };
             // Nothing stands in the 8 cells around a flower (mirrors there would overlap the open bloom).
 
+            if (AutoTest.GetArg("-bbportal") == "rocket")
+            {
+                // Rocket test: white turns at (2,3) into the rocket (5,3), which flies up and frees the flower (5,10);
+                // then (2,3) and (2,10) send white up and right into it. Close-up row: a rocket per direction and
+                // a frozen flower in the bottom row for pixel checks.
+                level.name = "RocketTest";
+                level.pieces = new List<PieceSpec>
+                {
+                    Source(2, 1, Dir.Up, BeamColor.White), Mirror(2, 3, 0), Mirror(2, 10, 0),
+                    new() { type = PieceType.Rocket, cell = new Vector2Int(5, 3), direction = Dir.Up },
+                    new() { type = PieceType.Crystal, cell = new Vector2Int(5, 10), color = BeamColor.White, iced = true },
+                    new() { type = PieceType.Rocket, cell = new Vector2Int(1, 6), direction = Dir.Left },
+                    new() { type = PieceType.Rocket, cell = new Vector2Int(3, 6), direction = Dir.Down },
+                    new() { type = PieceType.Rocket, cell = new Vector2Int(6, 6), direction = Dir.Right },
+                };
+            }
+
             if (HasArg("-bbflat"))
             {
                 // Measuring: flat background with no stars or dust, so only the pieces differ between pixels.

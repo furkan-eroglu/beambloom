@@ -15,6 +15,7 @@ MonoBehaviour:
   spriteMaterial: {fileID: 2100000, guid: 8563217410fb29046a3d9f49bc94cbb8, type: 2}
   glowMaterial: {fileID: 2100000, guid: fed9acd979689fb45a239ca98e6be20c, type: 2}
   portalMaterial: {fileID: 2100000, guid: 891c6bae4d7c4fc8b4617486ec658f3b, type: 2}
+  iceRocketMaterial: {fileID: 2100000, guid: 5603bc8a98ae42feb23b496b9ebf27cf, type: 2}
   backgroundTop: {r: 0.094, g: 0.114, b: 0.204, a: 1}
   backgroundMid: {r: 0.094, g: 0.114, b: 0.204, a: 1}
   backgroundBottom: {r: 0.094, g: 0.114, b: 0.204, a: 1}

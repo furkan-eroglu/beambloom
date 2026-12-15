@@ -30,7 +30,8 @@ namespace Beambloom
         Mirror,
         Blocker,
         Crystal,
-        Portal
+        Portal,
+        Rocket
     }
 
     public static class DirUtil

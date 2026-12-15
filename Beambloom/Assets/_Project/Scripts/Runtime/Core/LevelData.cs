@@ -12,7 +12,7 @@ namespace Beambloom
         [Tooltip("Grid cell (0,0 = bottom left)")]
         public Vector2Int cell;
 
-        [Tooltip("Light source only: the direction the beam leaves in")]
+        [Tooltip("Light source: the direction the beam leaves in. Rocket: the direction it flies.")]
         public Dir direction;
 
         [Tooltip("Mirror only: 0 = —, 1 = /, 2 = |, 3 = \\  (each tap +45°)")]
@@ -28,6 +28,9 @@ namespace Beambloom
         [Tooltip("Portal only: which pair it belongs to (0 = circle, 1 = diamond, 2 = hexagon). Exactly two portals share a pair.")]
         [Range(0, 2)]
         public int pair;
+
+        [Tooltip("Crystal only: starts frozen in ice (a rocket has to break it first).")]
+        public bool iced;
     }
 
     /// <summary>A single level: grid size + pieces.</summary>

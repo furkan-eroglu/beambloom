@@ -17,6 +17,9 @@ namespace Beambloom
         [Tooltip("Portal opening (Beambloom/Portal shader)")]
         public Material portalMaterial;
 
+        [Tooltip("Ice block, ice shards and rocket (Beambloom/IceRocket shader)")]
+        public Material iceRocketMaterial;
+
         [Header("Velvet background")]
         public Color backgroundTop = new(0.094f, 0.114f, 0.204f);    // #181D34: one even color, pieces can sit anywhere
         public Color backgroundMid = new(0.094f, 0.114f, 0.204f);

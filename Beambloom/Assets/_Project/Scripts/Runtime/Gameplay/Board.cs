@@ -36,6 +36,9 @@ namespace Beambloom
         readonly List<Mirror> mirrors = new();
         readonly List<Crystal> crystals = new();
         readonly List<Portal> portals = new();
+        readonly List<Rocket> rockets = new();
+        readonly List<(Rocket rocket, int segment, int point)> rocketHits = new();
+        readonly List<(Crystal crystal, Vector2Int dir, int segment, int point)> iceHits = new();
         /// <summary>Each source's beam, one view per straight run between portals (index 0 leaves the source).</summary>
         readonly Dictionary<LightSource, List<BeamView>> beams = new();
         readonly List<List<Vector3>> segmentPoints = new();
@@ -81,6 +84,7 @@ namespace Beambloom
                     PieceType.Mirror => Create<Mirror>("Mirror"),
                     PieceType.Blocker => Create<Blocker>("Blocker"),
                     PieceType.Portal => Create<Portal>("Portal"),
+                    PieceType.Rocket => Create<Rocket>("Rocket"),
                     _ => Create<Crystal>("Crystal")
                 };
                 piece.transform.position = CellToWorld(spec.cell);
@@ -93,6 +97,7 @@ namespace Beambloom
                     case Blocker b: blockers.Add(b); break;
                     case Mirror m: mirrors.Add(m); break;
                     case Portal p: portals.Add(p); break;
+                    case Rocket r: rockets.Add(r); break;
                     case Crystal c:
                         crystals.Add(c);
                         c.BloomChanged += OnBloomChanged;
@@ -139,6 +144,7 @@ namespace Beambloom
             blockers.Clear();
             crystals.Clear();
             portals.Clear();
+            rockets.Clear();
             beams.Clear();
         }
 
@@ -207,6 +213,7 @@ namespace Beambloom
             foreach (var m in mirrors) m.ClearContacts();
             foreach (var s in sources) s.ClearContacts();
             foreach (var b in blockers) b.ClearContacts();
+            foreach (var c in crystals) if (c.Iced) c.Ice.ClearContacts();
 
             foreach (var source in sources)
             {
@@ -225,6 +232,8 @@ namespace Beambloom
                 foreach (var t in touched) t.mirror.AddContact(beamColor, views[t.segment].ArrivalTime(t.point));
                 if (blockedBy is { } b) b.source.AddContact(beamColor, views[b.segment].ArrivalTime(b.point), b.dir);
                 if (stoppedBy is { } st) st.stone.AddContact(beamColor, views[st.segment].ArrivalTime(st.point), st.dir);
+                foreach (var ih in iceHits) ih.crystal.Ice.AddContact(beamColor, views[ih.segment].ArrivalTime(ih.point), ih.dir);
+                foreach (var rh in rocketHits) rh.rocket.Ignite(views[rh.segment].ArrivalTime(rh.point));
                 if (hit != null)
                 {
                     var current = incoming[hit];
@@ -254,6 +263,8 @@ namespace Beambloom
             int Finish(BeamEnd e) { segmentEnds.Add(e); return seg + 1; }
             visited.Clear();
             touched.Clear();
+            rocketHits.Clear();
+            iceHits.Clear();
             blockedBy = null;
             stoppedBy = null;
             hit = null;
@@ -307,6 +318,15 @@ namespace Beambloom
                         }
                         continue;
                     }
+                    case Crystal frozen when frozen.Iced:
+                        // Stops at the ice face; the face lights up instead.
+                        points.Add(CellToWorld(pos) - (Vector3)(Vector2)dir * (IceVisual.Half - 0.04f));
+                        iceHits.Add((frozen, dir, seg, points.Count - 1));
+                        return Finish(BeamEnd.Blocked);
+                    case Rocket rocket:
+                        points.Add(CellToWorld(pos) - (Vector3)(Vector2)dir * rocket.HitInset(dir));
+                        rocketHits.Add((rocket, seg, points.Count - 1));
+                        return Finish(BeamEnd.Blocked);
                     case Crystal crystal:
                         points.Add(CellToWorld(pos) - (Vector3)(Vector2)dir * (Crystal.RingRadius));
                         hit = crystal;
@@ -340,6 +360,22 @@ namespace Beambloom
             }
 
             return Finish(BeamEnd.Loop);
+        }
+
+        /// <summary>First frozen flower on the line from <paramref name="cell"/> in direction <paramref name="d"/> (null if none).</summary>
+        public Crystal FindIce(Vector2Int cell, Dir d)
+        {
+            Vector2Int step = d.ToVector();
+            for (Vector2Int p = cell + step; InBounds(p); p += step)
+                if (grid[p.x, p.y] is Crystal c && c.Iced) return c;
+            return null;
+        }
+
+        /// <summary>A rocket left its cell: light passes there from now on.</summary>
+        public void RocketLaunched(Rocket rocket)
+        {
+            if (grid[rocket.Cell.x, rocket.Cell.y] == rocket) grid[rocket.Cell.x, rocket.Cell.y] = null;
+            RecomputeBeams();
         }
 
         List<Vector3> SegmentList(int index)

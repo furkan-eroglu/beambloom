@@ -342,6 +342,19 @@ namespace Beambloom
         public static Sprite MirrorSolid => mirrorSolid ??= MakeMirror("bb_mirrorSolid",
             MirrorHalfLength + 0.006f, MirrorHalfThick + 0.006f, MirrorPpu, (px, py, u) => White(Cover(MirrorSdf(px, py, 0f) / u)));
 
+        static Sprite flame;
+
+        /// <summary>Soft teardrop of light for the rocket's exhaust: round at the top (pivot), tapering down.</summary>
+        public static Sprite Flame => flame ??= Make("bb_flame", 128, 256, new Vector2(0.5f, 1f), (x, y, w, h) =>
+        {
+            float v = 1f - y / h;                       // 0 at the nozzle (top), 1 at the tail
+            float u = (x - w * 0.5f) / (w * 0.5f);
+            float width = Mathf.Lerp(0.95f, 0.08f, Mathf.Pow(v, 0.75f)) * SmoothStep(0f, 0.08f, v + 0.02f);
+            float s = Mathf.Abs(u) / Mathf.Max(width, 1e-3f);
+            float a = Mathf.Exp(-s * s * 2.6f) * (1f - SmoothStep(0.55f, 1f, v)) * SmoothStep(0f, 0.06f, v);
+            return White(a);
+        });
+
         /// <summary>Smooth gaussian-like falloff, no visible rim.</summary>
         public static Sprite SoftGlow => softGlow ??= Make("bb_glow", 256, 256, Center, (x, y, w, h) =>
         {

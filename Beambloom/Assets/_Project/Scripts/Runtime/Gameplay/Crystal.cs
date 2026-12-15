@@ -121,6 +121,25 @@ namespace Beambloom
             VisualFactory.SetGlow(coreSpark, 2.6f);
 
             ApplyVisuals(0f);
+
+            if (spec.iced) ice = IceVisual.Build(transform, Theme, (spec.cell.x * 0.37f + spec.cell.y * 0.61f) % 1f);
+        }
+
+        IceVisual ice;
+        bool thawed;
+
+        /// <summary>Still frozen: stops light like a stone and cannot bloom until a rocket breaks the ice.</summary>
+        public bool Iced => ice && !thawed;
+
+        public IceVisual Ice => ice;
+
+        /// <summary>A rocket coming from direction <paramref name="from"/> breaks the ice.</summary>
+        public void Thaw(Vector2 from)
+        {
+            if (!Iced) return;
+            thawed = true;
+            ice.Shatter(from);
+            Board.RecomputeBeams();
         }
 
         Petal MakePetal(LayerDef layer, int layerIndex, int index)
