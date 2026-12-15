@@ -10,44 +10,71 @@ easy level, then gets mixed with everything known so far.
 """
 import math
 
-# Offset from the baseline by position inside a block of ten (1..10).
-BLOCK = {1: -14, 2: -10, 3: -4, 4: 0, 5: 16, 6: -12, 7: -2, 8: 4, 9: 18, 10: 28}
+# Where a level sits inside its block of ten, from 0 (the block's easiest) to 1 (its peak).
+# The easy levels are only easy compared with their neighbours: the bottom of every block
+# rises along with the rest, so level 11 is never easier than level 1.
+SHAPE = {1: 0.0, 2: 0.12, 3: 0.3, 4: 0.4, 5: 0.75, 6: 0.18, 7: 0.42, 8: 0.55, 9: 0.85, 10: 1.0}
 HARD, SUPER_HARD = {5, 9}, {10}
+TUTORIAL = 10  # the first levels climb steadily, no dips
 
 
-def baseline(n):
-    """Rises from about 8 to about 45 over the first ~300 levels, then creeps up slowly."""
-    return 8 + 37 * (1 - math.exp(-n / 110)) + 4 * math.log1p(max(0, n - 300) / 300)
+def floor(n):
+    """Difficulty of a block's easiest level: rises steadily, then flattens."""
+    return 6 + 26 * (1 - math.exp(-n / 140)) + 3 * math.log1p(max(0, n - 300) / 300)
+
+
+def swing(n):
+    """How far a block's peak rises above its floor."""
+    return 12 + 30 * (1 - math.exp(-n / 110))
 
 
 def target(n):
+    if n <= TUTORIAL:
+        return 1.0 + (floor(TUTORIAL + 1) + 2 - 1.0) * (n - 1) / (TUTORIAL - 1)
     pos = (n - 1) % 10 + 1
-    t = baseline(n) + BLOCK[pos]
-    # The very first levels teach the controls: keep them flat and easy.
-    if n <= 6:
-        t = min(t, 4 + n)
-    # A new piece is introduced in an easy level.
+    t = floor(n) + swing(n) * SHAPE[pos]
+    # A new piece comes in at the floor: easy for this point of the game, never trivial.
     if is_intro(n):
-        t = min(t, 6.0)
+        t = floor(n)
     return max(1.0, min(92.0, t))
+
+
+TUTORIAL_MIRRORS = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3]
+TUTORIAL_TAPS = [1, 2, 2, 3, 3, 3, 4, 4, 4, 5]
+
+
+def min_mirrors(n):
+    """Fewest mirrors a level may have at this point: the board gets busier over time."""
+    if n <= TUTORIAL:
+        return TUTORIAL_MIRRORS[n - 1]
+    m = min(5, 3 + n // 25)
+    return min(m, 4) if is_intro(n) else m
+
+
+def min_taps(n):
+    """Fewest taps the solution may need at this point."""
+    if n <= TUTORIAL:
+        return TUTORIAL_TAPS[n - 1]
+    k = min(6, 3 + n // 20)
+    return min(k, 5) if is_intro(n) else k
 
 
 def tier(n):
     pos = (n - 1) % 10 + 1
-    return 'super hard' if pos in SUPER_HARD and n > 10 else 'hard' if pos in HARD and n > 4 else ''
+    return 'super hard' if pos in SUPER_HARD and n > TUTORIAL else 'hard' if pos in HARD and n > TUTORIAL else ''
 
 
 # Chapters: (first level, name, generator settings). Later chapters keep everything before them.
 # Only pieces that already exist in the game. A new mechanic slots in as a new chapter.
 CHAPTERS = [
-    (1, 'mirrors', dict(colors=1, beams=(1, 1), multi=0.0, decoy=(0, 1), npass=(0, 1), stone=0, pairs=0, iced=0)),
-    (16, 'colors', dict(colors=3, beams=(2, 3), multi=0.0, decoy=(0, 1), npass=(0, 1), stone=0, pairs=0, iced=0)),
-    (41, 'shared flowers', dict(colors=4, beams=(2, 4), multi=0.5, decoy=(0, 1), npass=(0, 1), stone=0, pairs=0, iced=0)),
-    (61, 'stones', dict(colors=5, beams=(2, 4), multi=0.4, decoy=(0, 1), npass=(0, 1), stone=1, pairs=0, iced=0)),
-    (81, 'decoys and pass mirrors', dict(colors=6, beams=(2, 4), multi=0.4, decoy=(0, 2), npass=(0, 2), stone=1, pairs=0, iced=0)),
-    (111, 'portals', dict(colors=6, beams=(1, 3), multi=0.3, decoy=(0, 1), npass=(0, 1), stone=1, pairs=1, iced=0)),
-    (151, 'rockets', dict(colors=6, beams=(1, 3), multi=0.3, decoy=(0, 1), npass=(0, 1), stone=1, pairs=0, iced=1)),
-    (201, 'garden mix', dict(colors=6, beams=(2, 4), multi=0.4, decoy=(0, 2), npass=(0, 2), stone=1, pairs=2, iced=2)),
+    (1, 'mirrors', dict(must=None, colors=1, beams=(1, 1), multi=0.0, decoy=(0, 1), npass=(0, 1), stone=0, pairs=0, iced=0)),
+    (16, 'colors', dict(must='colors', colors=3, beams=(2, 3), multi=0.0, decoy=(0, 1), npass=(0, 1), stone=0, pairs=0, iced=0)),
+    (41, 'shared flowers', dict(must='multi', colors=4, beams=(2, 4), multi=0.5, decoy=(0, 1), npass=(0, 1), stone=0, pairs=0, iced=0)),
+    (61, 'stones', dict(must='stone', colors=5, beams=(2, 4), multi=0.4, decoy=(0, 1), npass=(0, 1), stone=1, pairs=0, iced=0)),
+    (81, 'decoys and pass mirrors', dict(must='decoy', colors=6, beams=(2, 4), multi=0.4, decoy=(0, 2), npass=(0, 2), stone=1, pairs=0, iced=0)),
+    (111, 'portals', dict(must='portal', colors=6, beams=(1, 3), multi=0.3, decoy=(0, 1), npass=(0, 1), stone=1, pairs=1, iced=0)),
+    (151, 'rockets', dict(must='rocket', colors=6, beams=(1, 3), multi=0.3, decoy=(0, 1), npass=(0, 1), stone=1, pairs=0, iced=1)),
+    (201, 'garden mix', dict(must='mix', colors=6, beams=(2, 4), multi=0.4, decoy=(0, 2), npass=(0, 2), stone=1, pairs=2, iced=2)),
 ]
 
 

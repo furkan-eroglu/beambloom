@@ -16,7 +16,7 @@ MonoBehaviour:
   height: 14
   pieces:
   - type: 0
-    cell: {x: 4, y: 3}
+    cell: {x: 2, y: 11}
     direction: 1
     rotation: 0
     rotatable: 0
@@ -24,55 +24,79 @@ MonoBehaviour:
     pair: 0
     iced: 0
   - type: 0
-    cell: {x: 4, y: 9}
+    cell: {x: 3, y: 4}
     direction: 2
+    rotation: 0
+    rotatable: 0
+    color: 1
+    pair: 0
+    iced: 0
+  - type: 0
+    cell: {x: 3, y: 7}
+    direction: 0
     rotation: 0
     rotatable: 0
     color: 4
     pair: 0
     iced: 0
   - type: 1
-    cell: {x: 2, y: 1}
-    direction: 0
-    rotation: 2
-    rotatable: 1
-    color: 0
-    pair: 0
-    iced: 0
-  - type: 1
-    cell: {x: 4, y: 1}
-    direction: 0
-    rotation: 2
-    rotatable: 1
-    color: 0
-    pair: 0
-    iced: 0
-  - type: 1
-    cell: {x: 4, y: 7}
-    direction: 0
-    rotation: 0
-    rotatable: 1
-    color: 0
-    pair: 0
-    iced: 0
-  - type: 1
-    cell: {x: 6, y: 3}
+    cell: {x: 1, y: 1}
     direction: 0
     rotation: 1
     rotatable: 1
     color: 0
     pair: 0
     iced: 0
+  - type: 1
+    cell: {x: 1, y: 10}
+    direction: 0
+    rotation: 0
+    rotatable: 1
+    color: 0
+    pair: 0
+    iced: 0
+  - type: 1
+    cell: {x: 3, y: 1}
+    direction: 0
+    rotation: 0
+    rotatable: 1
+    color: 0
+    pair: 0
+    iced: 0
+  - type: 1
+    cell: {x: 3, y: 10}
+    direction: 0
+    rotation: 1
+    rotatable: 1
+    color: 0
+    pair: 0
+    iced: 0
+  - type: 1
+    cell: {x: 5, y: 11}
+    direction: 0
+    rotation: 2
+    rotatable: 1
+    color: 0
+    pair: 0
+    iced: 0
   - type: 3
-    cell: {x: 2, y: 5}
+    cell: {x: 1, y: 3}
     direction: 0
     rotation: 0
     rotatable: 0
-    color: 12
+    color: 9
+    pair: 0
+    iced: 0
+  - type: 3
+    cell: {x: 5, y: 4}
+    direction: 0
+    rotation: 0
+    rotatable: 0
+    color: 4
     pair: 0
     iced: 0
   - type: 4
-    cell: {x: 2, y: 7}
+    cell: {x: 1, y: 6}
     direction: 0
     rotation: 0
     rotatable: 0
@@ -80,7 +104,7 @@ MonoBehaviour:
     pair: 0
     iced: 0
   - type: 4
-    cell: {x: 6, y: 1}
+    cell: {x: 5, y: 7}
     direction: 0
     rotation: 0
     rotatable: 0
