@@ -37,6 +37,8 @@ namespace Beambloom
             if (s == null) return;
             Active = true;
             Application.runInBackground = true;
+            // Scripted tests run silently.
+            AudioListener.volume = 0f;
             var go = new GameObject("AutoTest");
             DontDestroyOnLoad(go);
             var t = go.AddComponent<AutoTest>();

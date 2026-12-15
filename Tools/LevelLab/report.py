@@ -17,7 +17,7 @@ POPULATION = {'casual': 0.3, 'average': 0.5, 'expert': 0.2}
 
 def level_files():
     fs = glob.glob(os.path.join(LEVELS, 'Level_*.asset'))
-    return sorted(fs, key=lambda f: int(re.search(r'Level_(\d+)_', f).group(1)))
+    return sorted(fs, key=lambda f: int(re.search(r'Level_(\d+)', f).group(1)))
 
 
 def features(lv):
@@ -41,8 +41,8 @@ def measure_file(args):
     f, runs = args
     lv = rockets.load(f)
     m = {p: bots.measure(lv, p, runs=runs, seed=7) for p in bots.PROFILES}
-    n = int(re.search(r'Level_(\d+)_', f).group(1))
-    row = dict(level=n, name=os.path.basename(f)[len(f'Level_{n:02d}_'):-6], **features(lv))
+    n = int(re.search(r'Level_(\d+)', f).group(1))
+    row = dict(level=n, name=os.path.basename(f)[:-6], **features(lv))
     for p in bots.PROFILES:
         row[p + '_win'] = round(m[p]['win'], 2)
         row[p + '_effort'] = round(m[p]['effort'], 1)

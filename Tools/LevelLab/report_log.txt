@@ -1,0 +1,250 @@
+  1 Level_0001               diff   2.3  win c/a/e 1.00/1.00/1.00  optimal 2
+  2 Level_0002               diff   1.3  win c/a/e 1.00/1.00/1.00  optimal 2
+  3 Level_0003               diff   2.6  win c/a/e 1.00/1.00/1.00  optimal 3
+  4 Level_0004               diff  10.6  win c/a/e 1.00/1.00/1.00  optimal 4
+  5 Level_0005               diff  11.3  win c/a/e 1.00/1.00/1.00  optimal 4
+  6 Level_0006               diff   3.5  win c/a/e 1.00/1.00/1.00  optimal 4
+  7 Level_0007               diff  12.1  win c/a/e 1.00/1.00/1.00  optimal 4
+  8 Level_0008               diff  11.6  win c/a/e 1.00/1.00/1.00  optimal 5
+  9 Level_0009               diff  36.3  win c/a/e 0.96/0.93/0.93  optimal 6
+ 10 Level_0010               diff  36.9  win c/a/e 0.88/0.93/0.91  optimal 7
+ 11 Level_0011               diff   1.3  win c/a/e 1.00/1.00/1.00  optimal 2
+ 12 Level_0012               diff   3.9  win c/a/e 1.00/1.00/1.00  optimal 4
+ 13 Level_0013               diff   9.7  win c/a/e 1.00/1.00/1.00  optimal 4
+ 14 Level_0014               diff  12.6  win c/a/e 1.00/1.00/1.00  optimal 4
+ 15 Level_0015               diff  32.9  win c/a/e 0.93/0.94/0.94  optimal 5
+ 16 Level_0016               diff   1.3  win c/a/e 1.00/1.00/1.00  optimal 2
+ 17 Level_0017               diff  11.0  win c/a/e 0.97/1.00/1.00  optimal 7
+ 18 Level_0018               diff  19.1  win c/a/e 0.97/0.98/0.99  optimal 7
+ 19 Level_0019               diff  30.2  win c/a/e 0.67/0.95/0.97  optimal 11
+ 20 Level_0020               diff  44.3  win c/a/e 0.57/0.75/0.93  optimal 13
+ 21 Level_0021               diff   5.0  win c/a/e 1.00/1.00/1.00  optimal 5
+ 22 Level_0022               diff   5.7  win c/a/e 1.00/1.00/1.00  optimal 4
+ 23 Level_0023               diff  10.4  win c/a/e 0.97/1.00/1.00  optimal 7
+ 24 Level_0024               diff  11.2  win c/a/e 0.98/1.00/1.00  optimal 7
+ 25 Level_0025               diff  31.2  win c/a/e 0.81/0.89/0.98  optimal 9
+ 26 Level_0026               diff   6.2  win c/a/e 1.00/1.00/1.00  optimal 5
+ 27 Level_0027               diff  14.0  win c/a/e 0.99/0.98/1.00  optimal 5
+ 28 Level_0028               diff  17.1  win c/a/e 0.99/0.97/1.00  optimal 6
+ 29 Level_0029               diff  37.1  win c/a/e 0.63/0.86/0.96  optimal 10
+ 30 Level_0030               diff  51.0  win c/a/e 0.56/0.67/0.95  optimal 8
+ 31 Level_0031               diff   5.9  win c/a/e 1.00/1.00/1.00  optimal 5
+ 32 Level_0032               diff   7.6  win c/a/e 0.99/1.00/1.00  optimal 5
+ 33 Level_0033               diff  16.4  win c/a/e 0.83/0.98/1.00  optimal 8
+ 34 Level_0034               diff  20.0  win c/a/e 0.89/0.95/1.00  optimal 7
+ 35 Level_0035               diff  36.9  win c/a/e 0.62/0.81/0.96  optimal 9
+ 36 Level_0036               diff   7.5  win c/a/e 0.99/1.00/1.00  optimal 7
+ 37 Level_0037               diff  17.1  win c/a/e 0.99/1.00/1.00  optimal 7
+ 38 Level_0038               diff  28.5  win c/a/e 0.90/0.91/0.99  optimal 7
+ 39 Level_0039               diff  29.4  win c/a/e 0.84/0.85/0.96  optimal 7
+ 40 Level_0040               diff  52.2  win c/a/e 0.52/0.71/0.87  optimal 9
+ 41 Level_0041               diff   2.6  win c/a/e 1.00/1.00/1.00  optimal 3
+ 42 Level_0042               diff   7.1  win c/a/e 1.00/1.00/1.00  optimal 6
+ 43 Level_0043               diff  13.0  win c/a/e 1.00/0.99/1.00  optimal 4
+ 44 Level_0044               diff  24.8  win c/a/e 0.88/0.93/0.99  optimal 8
+ 45 Level_0045               diff  31.8  win c/a/e 0.99/0.93/0.89  optimal 5
+ 46 Level_0046               diff   7.9  win c/a/e 1.00/1.00/1.00  optimal 5
+ 47 Level_0047               diff  27.0  win c/a/e 0.97/0.92/0.93  optimal 5
+ 48 Level_0048               diff  26.2  win c/a/e 0.91/0.96/0.96  optimal 6
+ 49 Level_0049               diff  47.2  win c/a/e 0.64/0.77/0.84  optimal 9
+ 50 Level_0050               diff  47.5  win c/a/e 0.63/0.73/0.93  optimal 11
+ 51 Level_0051               diff   8.1  win c/a/e 0.98/1.00/1.00  optimal 5
+ 52 Level_0052               diff  14.6  win c/a/e 0.88/1.00/1.00  optimal 10
+ 53 Level_0053               diff  15.1  win c/a/e 0.99/0.97/0.99  optimal 5
+ 54 Level_0054               diff  18.6  win c/a/e 0.94/0.94/0.99  optimal 6
+ 55 Level_0055               diff  45.0  win c/a/e 0.55/0.69/0.91  optimal 8
+ 56 Level_0056               diff   8.0  win c/a/e 0.99/1.00/1.00  optimal 4
+ 57 Level_0057               diff  28.0  win c/a/e 0.75/0.95/0.99  optimal 8
+ 58 Level_0058               diff  42.6  win c/a/e 0.56/0.85/0.85  optimal 9
+ 59 Level_0059               diff  49.5  win c/a/e 0.59/0.77/0.88  optimal 10
+ 60 Level_0060               diff  34.2  win c/a/e 0.82/0.89/0.91  optimal 8
+ 61 Level_0061               diff   3.5  win c/a/e 1.00/1.00/1.00  optimal 4
+ 62 Level_0062               diff   9.9  win c/a/e 0.97/1.00/1.00  optimal 6
+ 63 Level_0063               diff  19.1  win c/a/e 0.74/0.98/1.00  optimal 10
+ 64 Level_0064               diff  29.1  win c/a/e 0.89/0.88/0.95  optimal 7
+ 65 Level_0065               diff  57.5  win c/a/e 0.63/0.64/0.75  optimal 9
+ 66 Level_0066               diff  10.7  win c/a/e 0.94/1.00/1.00  optimal 8
+ 67 Level_0067               diff  25.0  win c/a/e 0.93/0.98/0.98  optimal 7
+ 68 Level_0068               diff  28.2  win c/a/e 0.98/0.92/0.92  optimal 4
+ 69 Level_0069               diff  49.5  win c/a/e 0.52/0.70/0.95  optimal 9
+ 70 Level_0070               diff  65.0  win c/a/e 0.30/0.51/0.85  optimal 11
+ 71 Level_0071               diff  19.4  win c/a/e 1.00/0.99/1.00  optimal 5
+ 72 Level_0072               diff  25.7  win c/a/e 0.78/0.97/1.00  optimal 8
+ 73 Level_0073               diff  19.4  win c/a/e 0.98/0.97/1.00  optimal 6
+ 74 Level_0074               diff  30.0  win c/a/e 0.76/0.93/0.96  optimal 8
+ 75 Level_0075               diff  40.2  win c/a/e 0.62/0.86/0.96  optimal 11
+ 76 Level_0076               diff  28.4  win c/a/e 0.85/0.91/0.98  optimal 7
+ 77 Level_0077               diff  17.2  win c/a/e 0.98/0.98/1.00  optimal 7
+ 78 Level_0078               diff  34.4  win c/a/e 0.66/0.81/0.97  optimal 8
+ 79 Level_0079               diff  56.6  win c/a/e 0.57/0.55/0.87  optimal 9
+ 80 Level_0080               diff  56.9  win c/a/e 0.38/0.63/0.88  optimal 9
+ 81 Level_0081               diff   3.6  win c/a/e 1.00/1.00/1.00  optimal 4
+ 82 Level_0082               diff  13.0  win c/a/e 0.95/1.00/1.00  optimal 6
+ 83 Level_0083               diff  18.8  win c/a/e 0.95/1.00/1.00  optimal 7
+ 84 Level_0084               diff  19.8  win c/a/e 0.97/0.99/1.00  optimal 5
+ 85 Level_0085               diff  45.6  win c/a/e 0.35/0.78/0.98  optimal 11
+ 86 Level_0086               diff  22.9  win c/a/e 0.94/0.94/0.99  optimal 8
+ 87 Level_0087               diff  28.6  win c/a/e 0.63/0.91/1.00  optimal 12
+ 88 Level_0088               diff  37.2  win c/a/e 0.54/0.85/1.00  optimal 9
+ 89 Level_0089               diff  37.3  win c/a/e 0.56/0.82/0.98  optimal 10
+ 90 Level_0090               diff  47.6  win c/a/e 0.52/0.74/0.88  optimal 10
+ 91 Level_0091               diff  27.3  win c/a/e 0.77/0.96/1.00  optimal 9
+ 92 Level_0092               diff  20.6  win c/a/e 0.98/0.99/0.99  optimal 5
+ 93 Level_0093               diff  27.2  win c/a/e 0.81/0.97/0.97  optimal 6
+ 94 Level_0094               diff  33.4  win c/a/e 0.73/0.93/0.97  optimal 8
+ 95 Level_0095               diff  48.8  win c/a/e 0.53/0.78/0.91  optimal 8
+ 96 Level_0096               diff  20.6  win c/a/e 0.94/0.97/0.99  optimal 6
+ 97 Level_0097               diff  28.9  win c/a/e 0.84/0.96/0.95  optimal 7
+ 98 Level_0098               diff  23.1  win c/a/e 0.67/0.98/1.00  optimal 11
+ 99 Level_0099               diff  35.6  win c/a/e 0.61/0.92/0.97  optimal 9
+100 Level_0100               diff  60.5  win c/a/e 0.59/0.71/0.54  optimal 9
+101 Level_0101               diff  10.7  win c/a/e 0.97/1.00/1.00  optimal 6
+102 Level_0102               diff  12.2  win c/a/e 0.93/1.00/1.00  optimal 6
+103 Level_0103               diff  32.1  win c/a/e 0.68/0.94/0.99  optimal 8
+104 Level_0104               diff  19.6  win c/a/e 0.97/0.93/0.99  optimal 5
+105 Level_0105               diff  44.2  win c/a/e 0.57/0.90/0.93  optimal 8
+106 Level_0106               diff   1.3  win c/a/e 1.00/1.00/1.00  optimal 2
+107 Level_0107               diff  33.1  win c/a/e 0.74/0.83/1.00  optimal 10
+108 Level_0108               diff  35.4  win c/a/e 0.59/0.85/0.98  optimal 9
+109 Level_0109               diff  49.8  win c/a/e 0.34/0.80/0.93  optimal 12
+110 Level_0110               diff  68.1  win c/a/e 0.39/0.58/0.52  optimal 10
+111 Level_0111               diff   2.6  win c/a/e 1.00/1.00/1.00  optimal 3
+112 Level_0112               diff  16.9  win c/a/e 1.00/0.98/0.99  optimal 6
+113 Level_0113               diff  36.8  win c/a/e 0.93/0.88/0.89  optimal 7
+114 Level_0114               diff  33.7  win c/a/e 0.95/0.93/0.92  optimal 6
+115 Level_0115               diff  45.6  win c/a/e 0.64/0.80/0.85  optimal 10
+116 Level_0116               diff  14.7  win c/a/e 1.00/0.99/1.00  optimal 4
+117 Level_0117               diff  30.6  win c/a/e 1.00/0.89/0.92  optimal 5
+118 Level_0118               diff  38.3  win c/a/e 0.61/0.80/0.93  optimal 9
+119 Level_0119               diff  49.2  win c/a/e 0.55/0.79/0.79  optimal 10
+120 Level_0120               diff  68.7  win c/a/e 0.42/0.39/0.65  optimal 8
+121 Level_0121               diff  20.0  win c/a/e 0.78/0.98/1.00  optimal 8
+122 Level_0122               diff  27.5  win c/a/e 0.84/0.90/0.96  optimal 6
+123 Level_0123               diff  23.5  win c/a/e 0.91/0.93/0.98  optimal 7
+124 Level_0124               diff  29.3  win c/a/e 0.95/0.89/0.91  optimal 5
+125 Level_0125               diff  55.2  win c/a/e 0.71/0.69/0.72  optimal 9
+126 Level_0126               diff  29.9  win c/a/e 0.96/0.96/0.98  optimal 5
+127 Level_0127               diff  28.5  win c/a/e 0.81/0.92/0.96  optimal 8
+128 Level_0128               diff  33.1  win c/a/e 0.69/0.91/0.99  optimal 9
+129 Level_0129               diff  50.6  win c/a/e 0.49/0.68/0.80  optimal 9
+130 Level_0130               diff  71.0  win c/a/e 0.27/0.46/0.53  optimal 10
+131 Level_0131               diff  29.8  win c/a/e 0.97/0.94/0.96  optimal 6
+132 Level_0132               diff  20.7  win c/a/e 0.95/0.99/0.99  optimal 7
+133 Level_0133               diff  23.2  win c/a/e 0.91/0.92/0.96  optimal 6
+134 Level_0134               diff  33.5  win c/a/e 0.64/0.91/1.00  optimal 10
+135 Level_0135               diff  58.5  win c/a/e 0.45/0.63/0.79  optimal 9
+136 Level_0136               diff  21.6  win c/a/e 0.97/0.99/1.00  optimal 8
+137 Level_0137               diff  22.8  win c/a/e 0.94/0.98/1.00  optimal 6
+138 Level_0138               diff  24.2  win c/a/e 0.92/0.94/1.00  optimal 9
+139 Level_0139               diff  47.3  win c/a/e 0.51/0.82/0.93  optimal 11
+140 Level_0140               diff  68.1  win c/a/e 0.32/0.55/0.60  optimal 10
+141 Level_0141               diff  25.0  win c/a/e 0.90/0.95/0.99  optimal 6
+142 Level_0142               diff  20.6  win c/a/e 0.97/1.00/0.99  optimal 6
+143 Level_0143               diff  34.8  win c/a/e 0.65/0.83/0.98  optimal 8
+144 Level_0144               diff  34.2  win c/a/e 0.79/0.81/0.98  optimal 9
+145 Level_0145               diff  56.9  win c/a/e 0.37/0.71/0.89  optimal 12
+146 Level_0146               diff  19.3  win c/a/e 0.98/1.00/1.00  optimal 8
+147 Level_0147               diff  33.8  win c/a/e 0.72/0.80/0.98  optimal 7
+148 Level_0148               diff  43.9  win c/a/e 0.60/0.88/0.84  optimal 8
+149 Level_0149               diff  55.0  win c/a/e 0.65/0.74/0.77  optimal 9
+150 Level_0150               diff  70.5  win c/a/e 0.44/0.60/0.46  optimal 7
+151 Level_0151               diff   4.0  win c/a/e 1.00/1.00/1.00  optimal 3
+152 Level_0152               diff  30.1  win c/a/e 0.77/0.90/0.94  optimal 9
+153 Level_0153               diff  28.8  win c/a/e 0.99/0.97/1.00  optimal 4
+154 Level_0154               diff  28.2  win c/a/e 0.68/0.99/1.00  optimal 7
+155 Level_0155               diff  56.4  win c/a/e 0.39/0.56/0.91  optimal 11
+156 Level_0156               diff  18.5  win c/a/e 0.83/0.99/1.00  optimal 10
+157 Level_0157               diff  30.6  win c/a/e 0.78/0.88/0.96  optimal 6
+158 Level_0158               diff  36.1  win c/a/e 0.71/0.92/0.96  optimal 7
+159 Level_0159               diff  54.4  win c/a/e 0.89/0.85/0.84  optimal 8
+160 Level_0160               diff  61.4  win c/a/e 0.24/0.73/0.81  optimal 12
+161 Level_0161               diff  13.7  win c/a/e 0.98/1.00/1.00  optimal 7
+162 Level_0162               diff  28.4  win c/a/e 0.74/0.95/0.99  optimal 8
+163 Level_0163               diff  40.1  win c/a/e 0.75/0.78/0.93  optimal 8
+164 Level_0164               diff  32.1  win c/a/e 0.95/0.94/0.94  optimal 6
+165 Level_0165               diff  54.2  win c/a/e 0.64/0.79/0.76  optimal 7
+166 Level_0166               diff  20.3  win c/a/e 1.00/1.00/1.00  optimal 4
+167 Level_0167               diff  32.5  win c/a/e 0.67/0.91/0.99  optimal 8
+168 Level_0168               diff  39.2  win c/a/e 0.94/0.81/0.92  optimal 6
+169 Level_0169               diff  59.7  win c/a/e 0.36/0.62/0.85  optimal 12
+170 Level_0170               diff  63.3  win c/a/e 0.61/0.69/0.77  optimal 5
+171 Level_0171               diff  17.3  win c/a/e 0.96/0.99/0.99  optimal 6
+172 Level_0172               diff  34.0  win c/a/e 0.98/0.96/1.00  optimal 3
+173 Level_0173               diff  33.2  win c/a/e 0.69/0.93/0.99  optimal 9
+174 Level_0174               diff  29.4  win c/a/e 0.76/0.93/0.98  optimal 8
+175 Level_0175               diff  59.1  win c/a/e 0.58/0.76/0.67  optimal 8
+176 Level_0176               diff  29.0  win c/a/e 0.99/0.99/1.00  optimal 4
+177 Level_0177               diff  37.1  win c/a/e 0.92/0.86/0.90  optimal 6
+178 Level_0178               diff  40.5  win c/a/e 0.68/0.79/0.92  optimal 10
+179 Level_0179               diff  55.7  win c/a/e 0.75/0.77/0.79  optimal 5
+180 Level_0180               diff  65.8  win c/a/e 0.26/0.57/0.82  optimal 11
+181 Level_0181               diff  22.5  win c/a/e 1.00/0.98/0.94  optimal 5
+182 Level_0182               diff  16.3  win c/a/e 1.00/0.99/1.00  optimal 5
+183 Level_0183               diff  29.1  win c/a/e 0.78/0.96/0.99  optimal 8
+184 Level_0184               diff  28.8  win c/a/e 0.79/0.87/0.96  optimal 9
+185 Level_0185               diff  53.7  win c/a/e 0.45/0.77/0.87  optimal 11
+186 Level_0186               diff  20.6  win c/a/e 1.00/0.99/0.98  optimal 6
+187 Level_0187               diff  30.8  win c/a/e 0.95/0.96/0.87  optimal 6
+188 Level_0188               diff  41.6  win c/a/e 0.73/0.78/0.90  optimal 8
+189 Level_0189               diff  54.8  win c/a/e 0.35/0.72/0.89  optimal 10
+190 Level_0190               diff  60.2  win c/a/e 0.77/0.59/0.70  optimal 7
+191 Level_0191               diff  26.0  win c/a/e 1.00/0.96/1.00  optimal 4
+192 Level_0192               diff  33.2  win c/a/e 0.76/0.92/0.98  optimal 7
+193 Level_0193               diff  38.6  win c/a/e 0.59/0.86/0.96  optimal 10
+194 Level_0194               diff  34.5  win c/a/e 0.59/0.92/0.96  optimal 9
+195 Level_0195               diff  55.7  win c/a/e 0.64/0.72/0.70  optimal 9
+196 Level_0196               diff  36.3  win c/a/e 0.79/0.86/0.94  optimal 8
+197 Level_0197               diff  37.1  win c/a/e 0.91/0.96/0.89  optimal 6
+198 Level_0198               diff  38.4  win c/a/e 0.84/0.73/0.92  optimal 7
+199 Level_0199               diff  60.2  win c/a/e 0.78/0.62/0.62  optimal 6
+200 Level_0200               diff  74.4  win c/a/e 0.38/0.38/0.42  optimal 9
+201 Level_0201               diff   7.2  win c/a/e 1.00/1.00/1.00  optimal 2
+202 Level_0202               diff  40.1  win c/a/e 0.74/0.91/0.97  optimal 6
+203 Level_0203               diff  31.4  win c/a/e 0.99/0.98/0.95  optimal 3
+204 Level_0204               diff  36.0  win c/a/e 0.77/0.83/0.96  optimal 7
+205 Level_0205               diff  54.8  win c/a/e 0.69/0.74/0.74  optimal 7
+206 Level_0206               diff  37.0  win c/a/e 0.92/0.89/0.90  optimal 6
+207 Level_0207               diff  25.6  win c/a/e 0.94/0.91/0.97  optimal 7
+208 Level_0208               diff  35.3  win c/a/e 0.54/0.90/0.93  optimal 9
+209 Level_0209               diff  71.8  win c/a/e 0.60/0.54/0.63  optimal 4
+210 Level_0210               diff  73.4  win c/a/e 0.23/0.51/0.61  optimal 11
+211 Level_0211               diff  20.3  win c/a/e 0.96/0.97/0.98  optimal 7
+212 Level_0212               diff  30.2  win c/a/e 0.83/0.90/0.97  optimal 7
+213 Level_0213               diff  31.4  win c/a/e 0.93/0.92/0.92  optimal 6
+214 Level_0214               diff  45.2  win c/a/e 0.88/0.78/0.87  optimal 7
+215 Level_0215               diff  57.7  win c/a/e 0.64/0.63/0.64  optimal 7
+216 Level_0216               diff  23.3  win c/a/e 0.90/0.97/0.97  optimal 6
+217 Level_0217               diff  37.3  win c/a/e 0.85/0.78/0.87  optimal 6
+218 Level_0218               diff  53.1  win c/a/e 0.67/0.67/0.61  optimal 7
+219 Level_0219               diff  49.1  win c/a/e 0.68/0.78/0.75  optimal 9
+220 Level_0220               diff  68.3  win c/a/e 0.49/0.58/0.58  optimal 7
+221 Level_0221               diff  22.8  win c/a/e 0.99/1.00/0.99  optimal 4
+222 Level_0222               diff  34.6  win c/a/e 0.70/0.85/0.99  optimal 7
+223 Level_0223               diff  34.0  win c/a/e 0.65/0.91/0.99  optimal 9
+224 Level_0224               diff  39.3  win c/a/e 0.77/0.78/0.86  optimal 5
+225 Level_0225               diff  54.8  win c/a/e 0.85/0.72/0.78  optimal 4
+226 Level_0226               diff  32.2  win c/a/e 0.72/0.89/0.97  optimal 8
+227 Level_0227               diff  32.1  win c/a/e 0.67/0.87/0.99  optimal 7
+228 Level_0228               diff  64.1  win c/a/e 0.31/0.59/0.87  optimal 10
+229 Level_0229               diff  49.1  win c/a/e 0.33/0.74/0.98  optimal 12
+230 Level_0230               diff  60.6  win c/a/e 0.57/0.60/0.55  optimal 10
+231 Level_0231               diff  32.0  win c/a/e 0.90/0.94/0.91  optimal 5
+232 Level_0232               diff  39.5  win c/a/e 0.49/0.88/1.00  optimal 8
+233 Level_0233               diff  38.8  win c/a/e 0.51/0.87/0.96  optimal 7
+234 Level_0234               diff  46.7  win c/a/e 0.46/0.77/0.90  optimal 10
+235 Level_0235               diff  61.6  win c/a/e 0.81/0.76/0.72  optimal 4
+236 Level_0236               diff  29.9  win c/a/e 0.72/0.97/0.99  optimal 7
+237 Level_0237               diff  40.3  win c/a/e 0.68/0.80/0.93  optimal 7
+238 Level_0238               diff  42.0  win c/a/e 0.42/0.88/1.00  optimal 12
+239 Level_0239               diff  60.0  win c/a/e 0.69/0.61/0.60  optimal 8
+240 Level_0240               diff  73.2  win c/a/e 0.50/0.47/0.53  optimal 11
+241 Level_0241               diff  31.3  win c/a/e 0.93/0.96/1.00  optimal 8
+242 Level_0242               diff  28.3  win c/a/e 0.81/0.99/1.00  optimal 5
+243 Level_0243               diff  39.4  win c/a/e 0.74/0.68/0.91  optimal 7
+244 Level_0244               diff  36.5  win c/a/e 0.91/0.87/0.97  optimal 5
+245 Level_0245               diff  69.1  win c/a/e 0.26/0.44/0.84  optimal 13
+246 Level_0246               diff  20.0  win c/a/e 0.96/0.98/1.00  optimal 6
+247 Level_0247               diff  47.3  win c/a/e 0.31/0.84/0.99  optimal 11
+248 Level_0248               diff  45.0  win c/a/e 0.54/0.79/0.91  optimal 10
+249 Level_0249               diff  69.8  win c/a/e 0.56/0.63/0.44  optimal 8
+250 Level_0250               diff  67.8  win c/a/e 0.45/0.51/0.57  optimal 10

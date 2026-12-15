@@ -2,7 +2,7 @@
 Before launch both stop light (beams's solver already treats unknown pieces that way). A beam reaching a rocket
 launches it: its cell empties and the first frozen flower on its line thaws into ('F',need)."""
 import random, pickle, itertools
-import beams
+import beams as _B
 from beams import *
 
 def post(lv):
@@ -147,7 +147,7 @@ def run6(name,spec,tries,seed):
             cells=set()
             for a in alts:
                 for b in beams(lv,{**start_state(lv),**a}).values(): cells|=set(b['visited'])
-            cand=[c for c in cells if beams.okspot(lv,c,path)]; rng.shuffle(cand)
+            cand=[c for c in cells if _B.okspot(lv,c,path)]; rng.shuffle(cand)
             for c in cand:
                 l2=dict(lv); l2[c]=('B',); s2=solve(l2,8)
                 if s2 and want in s2 and len(s2)<len(sols): lv=l2; sols=s2; break
@@ -198,7 +198,7 @@ def run6(name,spec,tries,seed):
 def write(path,lv):
     import os
     name=os.path.splitext(os.path.basename(path))[0]
-    out=[beams.HDR.replace('NAME',name)]
+    out=[_B.HDR.replace('NAME',name)]
     order={'S':0,'M':1,'B':2,'F':3,'I':3,'P':4,'R':5}
     for (x,y),p in sorted(lv.items(),key=lambda kv:(order[kv[1][0]],kv[1][1] if kv[1][0]=='P' else 0,kv[0])):
         typ=order[p[0]]
