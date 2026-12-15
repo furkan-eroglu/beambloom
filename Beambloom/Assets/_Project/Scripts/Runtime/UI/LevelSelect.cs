@@ -7,9 +7,8 @@ using UnityEngine.InputSystem;
 namespace Beambloom
 {
     /// <summary>
-    /// LEVELS screens, opened from the main menu:
-    ///   Worlds - one card per world; space is open, later worlds are greyed out and locked ("coming soon").
-    ///   Map    - the levels of a world as round stops on a winding light path that runs downward from a
+    /// LEVELS screen, opened from the main menu:
+    ///   Map    - every level in one numbered road (no separate worlds) as round stops on a winding light path that runs downward from a
     ///            light source. The path is lit up to the furthest unlocked level. Scrolls vertically.
     /// Built like the main menu: world-space sprites + TextMeshPro, laid out against the camera's safe area.
     /// </summary>
@@ -37,7 +36,7 @@ namespace Beambloom
         // Later worlds are placeholders until their biomes are decided.
         static readonly World[] Worlds =
         {
-            new() { nameKey = "world.space", firstLevel = 0, levelCount = 50, available = true, backdrop = MapBackdrop.Game },
+            new() { nameKey = "world.space", firstLevel = 0, levelCount = int.MaxValue, available = true, backdrop = MapBackdrop.Game },
             new() { nameKey = "comingSoon" },
             new() { nameKey = "comingSoon" },
             new() { nameKey = "comingSoon" },
@@ -256,8 +255,19 @@ namespace Beambloom
             VisualFactory.SetGlow(pathGlow, theme.beamGlowIntensity, ProceduralArt.BeamProfile);
             VisualFactory.SetGlow(pathCore, theme.beamCoreIntensity, ProceduralArt.BeamProfile);
 
+        }
+
+        /// <summary>One stop per level in the level set: the path is a single numbered road, however long.</summary>
+        void EnsureNodes()
+        {
+            if (nodes.Count == levelCount) return;
+            while (nodes.Count < levelCount) nodes.Add(MakeNode(nodes.Count));
+            while (nodes.Count > levelCount)
+            {
+                Destroy(nodes[^1].root.gameObject);
+                nodes.RemoveAt(nodes.Count - 1);
+            }
             BuildPath();
-            for (int i = 0; i < Worlds[0].levelCount; i++) nodes.Add(MakeNode(i));
         }
 
         MenuButton MakeBack(Transform parent, Color accent)
@@ -301,7 +311,7 @@ namespace Beambloom
         {
             // Straight beams from the source to each stop in turn. y falls linearly with the parameter,
             // so the path always runs downward (used for the clipping below).
-            int n = Worlds[0].levelCount;
+            int n = Mathf.Max(1, levelCount);
             var pts = new List<Vector3> { new(0f, SourceAbove, 0f) };
             for (int i = 0; i < n; i++) pts.Add(NodeLocal(i));
             pathLocal.Clear();
@@ -396,9 +406,10 @@ namespace Beambloom
         {
             var w = Worlds[world];
             mapTitle.text = Loc.T(w.nameKey);
-            int done = Mathf.Clamp(Progress.Completed - w.firstLevel, 0, w.levelCount);
-            mapCount.text = $"{done}/{w.levelCount}";
-            mapCountIcon.gameObject.SetActive(done >= w.levelCount); // check mark only for a finished world
+            EnsureNodes();
+            int done = Mathf.Clamp(Progress.Completed, 0, levelCount);
+            mapCount.text = $"{done}/{levelCount}";
+            mapCountIcon.gameObject.SetActive(done >= levelCount); // check mark only once every level is done
 
             foreach (var node in nodes)
             {
@@ -473,7 +484,7 @@ namespace Beambloom
             viewTop = top - HeaderHeight * s;
             viewBottom = bottom;
             mapScroll.localScale = Vector3.one * s;
-            float contentH = ((Worlds[0].levelCount - 1) * NodeSpacing + SourceAbove + 2.6f) * s;
+            float contentH = ((Mathf.Max(1, levelCount) - 1) * NodeSpacing + SourceAbove + 2.6f) * s;
             maxScroll = Mathf.Max(0f, contentH - (viewTop - viewBottom));
             scroll = Mathf.Clamp(scroll, 0f, maxScroll);
             PlaceScroll();
@@ -734,12 +745,9 @@ namespace Beambloom
         void OnBack()
         {
             AudioManager.Instance?.PlayClick();
-            if (Current == Page.Map) Open(Page.Worlds, levelCount);
-            else
-            {
-                Close();
-                BackToHome?.Invoke();
-            }
+            // The map is the only levels page: back always returns to the main menu.
+            Close();
+            BackToHome?.Invoke();
         }
 
         void OnWorldClicked(int index)

@@ -48,3 +48,9 @@ crashlytics-buildid.txt
 Thumbs.db
 __pycache__/
 *.pyc
+
+# LevelLab outputs
+/Tools/LevelLab/out*/
+/Tools/LevelLab/*.png
+/Tools/LevelLab/*.pkl
+__pycache__/

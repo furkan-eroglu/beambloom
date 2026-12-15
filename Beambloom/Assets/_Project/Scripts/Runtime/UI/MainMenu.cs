@@ -226,7 +226,7 @@ namespace Beambloom
             {
                 if (leaving) return;
                 AudioManager.Instance?.PlayClick();
-                OpenLevels(LevelSelect.Page.Worlds);
+                OpenLevels(LevelSelect.Page.Map);
             };
             settings.Clicked += () =>
             {

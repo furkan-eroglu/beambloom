@@ -187,6 +187,7 @@ namespace Beambloom
         void Rotate(Mirror m)
         {
             m.RotateStep();
+            PlayLog.Tap();
             AudioManager.Instance?.PlayTap();
             RecomputeBeams();
         }

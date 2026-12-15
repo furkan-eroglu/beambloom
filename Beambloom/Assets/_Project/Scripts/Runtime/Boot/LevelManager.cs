@@ -89,6 +89,7 @@ namespace Beambloom
 
         IEnumerator BackRoutine()
         {
+            PlayLog.End("left");
             busy = true;
             solvedWaiting = false;
             board.InputLocked = true;
@@ -138,6 +139,7 @@ namespace Beambloom
             }
 #endif
             board.Build(levelSet.levels[i], theme);
+            PlayLog.Begin(i, levelSet.levels[i].name);
             cameraFitter.SetContent(board.Size, board.transform.position);
             hud.Setup(theme, levelSet.levels.Count, i, cameraFitter, menu ? menu.TitleFont : null, menu ? menu.BodyFont : null);
 
@@ -158,7 +160,19 @@ namespace Beambloom
             fader.color = fader.color.WithAlpha(target);
         }
 
-        void OnSolved() => StartCoroutine(SolvedRoutine());
+        void OnSolved()
+        {
+            PlayLog.End("solved");
+            StartCoroutine(SolvedRoutine());
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) PlayLog.Pause();
+            else PlayLog.Resume();
+        }
+
+        void OnApplicationQuit() => PlayLog.End("quit");
 
         IEnumerator SolvedRoutine()
         {
@@ -221,6 +235,7 @@ namespace Beambloom
             if (kb.nKey.wasPressedThisFrame)
             {
                 StopAllCoroutines();
+                PlayLog.End("skipped");
                 index = (index + 1) % levelSet.levels.Count;
                 StartCoroutine(LoadRoutine(index, false));
             }
